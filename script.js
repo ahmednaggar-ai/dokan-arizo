@@ -53,7 +53,7 @@ const seen = ([from, to], k) => { const m = half(k)[0]; return m >= from && m <=
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const stage = $('#stage'), partsList = $('#partsList');
 let openId = null, showPart = () => { };
-// الليستة بتفتح القسم كله، والنقطة بتفتحه والقطعة بتاعتها في الأول
+// السهم في الليستة بيفتح القسم كله، وزرار النقطة بيفتحه والقطعة بتاعتها في الأول
 const rowPage = id => pageOf(PARTS[id][1]);
 const dotPage = id => rowPage(id) + (PARTS[id][5] ? '&p=' + PARTS[id][5] : '');
 partsList.innerHTML = ROWS.map(id => {
@@ -65,12 +65,12 @@ function openPart(id) {
   openId = id;
   $$('li', partsList).forEach(l => { const on = !!id && PARTS[l.dataset.spot][1] === PARTS[id][1]; l.classList.toggle('on', on); $('.part', l).setAttribute('aria-pressed', on); });
   $$('.dot', stage).forEach(d => d.setAttribute('aria-pressed', d.dataset.spot === id));
+  const pick = $('#pick');                               // زرار فتح الصفحة. مكانه ثابت تحت العربية، عشان ميجيش تحت الماوس وهي بتقرّب
+  pick.hidden = !id;
+  if (id) { pick.href = dotPage(id); $('b', pick).textContent = PARTS[id][0]; }
 }
-// العربية تقرّب على القطعة، وبعدها تفتح صفحة القسم
-let trip = 0;
-const visit = url => { clearTimeout(trip); if (url) trip = setTimeout(() => location.href = url, calm ? 0 : 1100); };
-addEventListener('pageshow', e => { if (e.persisted) { openPart(null); showPart(null); } });
-partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); visit(rowPage(id)); } };
+// الدوسة بتعلّم على القطعة والعربية تقرّب عليها. الصفحة بتتفتح من الزرار بس
+partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); } };
 
 function startCar() {
   const car = $('#car'), cv = $('#orbit'), cx = cv.getContext('2d'), dots = $('#dots'), beams = $('#beams'), rail = $('#railDot');
@@ -116,8 +116,8 @@ function startCar() {
   if (openId) showPart(openId);
 
   stage.addEventListener('pointerdown', e => {
-    if (e.button || e.target.closest('.dot,.spin')) return;
-    visit(null); dragging = true; lastX = e.clientX; lastT = e.timeStamp; flick = 0;
+    if (e.button || e.target.closest('.dot,.pick,.spin')) return;
+    dragging = true; lastX = e.clientX; lastT = e.timeStamp; flick = 0;
     stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); wake();
   });
   stage.addEventListener('pointermove', e => {
@@ -163,7 +163,7 @@ function startCar() {
     }
   }
   $('#lights').onclick = e => { beep(); const on = !beams.classList.contains('on'); setLights(on); e.currentTarget.setAttribute('aria-pressed', on); };
-  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); visit(id && dotPage(id)); } };
+  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); } };
 
   const dir = `images/orbit/${stage.clientWidth * Math.min(devicePixelRatio || 1, 2) > 1000 ? 'lg' : 'sm'}/`;
   const load = k => { const im = new Image(); im.src = dir + String(k).padStart(2, '0') + '.webp'; return im.decode().then(() => { frames[k] = im; if (!raf) render(); }, () => { }); };

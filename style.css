@@ -122,6 +122,11 @@ footer .logo img{width:84px;height:84px}
 .stage.drag .dot:not([aria-pressed=true]) span{opacity:0}
 .dot[aria-pressed=true] i{background:var(--amber);transform:scale(1.35) rotate(45deg)}
 .dot[aria-pressed=true] span{background:var(--amber)}
+/* زرار فتح الصفحة: ثابت فوق شريط اللف، بعيد عن النقط */
+.pick{position:absolute;z-index:6;bottom:84px;left:50%;translate:-50%;display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 20px;border-radius:10px;background:var(--amber);color:var(--ink);font-weight:700;font-size:16px;white-space:nowrap;cursor:pointer;box-shadow:0 10px 30px #0008;transition:background .2s;animation:pickIn .4s var(--out)}
+.pick .i{width:18px;height:18px;stroke-width:2.5;transition:transform .25s var(--out)}
+.pick:hover{background:#fff}.pick:hover .i{transform:translateX(-4px)}
+@keyframes pickIn{from{opacity:0;transform:translateY(8px)}}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 
 .spin{position:absolute;z-index:6;bottom:0;left:50%;translate:-50%;display:flex;align-items:center;gap:4px;padding:6px;border-radius:var(--r);background:#0b0f14b8;border:1px solid #ffffff38}
