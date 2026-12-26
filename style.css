@@ -318,6 +318,7 @@ footer .today{color:#fff;font-weight:700}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;flex:none}
 .qty button{width:40px;height:44px;display:grid;place-items:center}.qty .i{width:16px;height:16px}
 .qty span{min-width:18px;text-align:center;font-weight:700}
+.empty .btn{display:flex;width:max-content;margin:18px auto 0;background:var(--ink);color:#fff}
 .empty{display:block!important;padding:44px 0!important;text-align:center;color:var(--ink2);border:0!important}
 .drawer-foot{padding:18px 20px;background:var(--surface);display:grid;gap:14px}
 .drawer-foot>div{display:flex;justify-content:space-between;align-items:center}

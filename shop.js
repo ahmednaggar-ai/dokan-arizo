@@ -1047,7 +1047,8 @@ const setYear = (y) => {
 };
 
 /* ===== السلة ===== */
-let cart = {};
+let cart = {},
+  sent = null; // آخر طلب اتفتح في واتساب، عشان يقدر يرجّعه
 try {
   cart = JSON.parse(localStorage.getItem("dokan-cart")) || {};
 } catch {}
@@ -1074,6 +1075,9 @@ function drawCart() {
         return `<li><img src="${p.img}" alt=""><div><b>${p.name.replace(/\w+(-\w+)+/g, '<span class="nb">$&</span>')}</b>${priceOf(p)}<div class="row"><span class="qty"><button data-q="1" data-id="${id}" aria-label="زوّد">${icon("plus")}</button><span>${q}</span><button data-q="-1" data-id="${id}" aria-label="قلل">${icon("minus")}</button></span><button class="remove" data-del="${id}" aria-label="حذف ${p.name} من السلة">${icon("trash")}حذف</button></div></div></li>`;
       })
       .join("") ||
+    (sent
+      ? '<li class="empty"><b>طلبك اتفتح في واتساب</b>دوس إرسال هناك عشان يوصلنا. لو مبعتوش، رجّع السلة زي ما كانت.<button class="btn" data-undo>رجّع السلة</button></li>'
+      : "") ||
     '<li class="empty">السلة فاضية. دوس على + جنب أي قطعة عشان تضيفها.</li>';
   $("#cartFoot").hidden = !n;
   $("#cartClear").hidden = items.length < 2;
@@ -1097,6 +1101,7 @@ function drawCart() {
   } catch {}
 }
 function add(id, from) {
+  sent = null;
   cart[id] = (cart[id] || 0) + 1;
   drawCart();
   const bump = () => {
@@ -1142,6 +1147,12 @@ document.addEventListener("click", (e) => {
   add(b.dataset.add, box && $("img", box));
 });
 $("#cartList").onclick = (e) => {
+  if (e.target.closest("[data-undo]")) {
+    cart = sent;
+    sent = null;
+    drawCart();
+    return $("#cartClose").focus();
+  }
   const b = e.target.closest("[data-q],[data-del]");
   if (!b) return;
   const id = b.dataset.del || b.dataset.id,
@@ -1156,6 +1167,14 @@ $("#cartList").onclick = (e) => {
     : left[Math.min(at, left.length - 1)] || $("#cartClose")
   ).focus();
 };
+// الطلب راح للواتساب: فضّي السلة، بعد ما اللينك يتفتح بالرسالة كاملة
+$("#checkout").onclick = () =>
+  setTimeout(() => {
+    sent = cart;
+    cart = {};
+    drawCart();
+    $("#cartClose").focus();
+  });
 $("#cartClear").onclick = () => {
   cart = {};
   drawCart();
