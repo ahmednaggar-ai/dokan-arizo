@@ -102,7 +102,7 @@ async function ask(api, body) {
 form.onsubmit = async (e) => {
   e.preventDefault();
   say("");
-  // دخول مفتوح مؤقتًا: أي حاجة مكتوبة، أو حتى فاضي، بتفتح لوحة الأرقام
+  // دخول مفتوح مؤقتًا: أي حاجة مكتوبة، أو حتى فاضي، بتفتح لوحة التحكم
   if (OPEN_LOGIN && mode !== "reset") {
     setUser(email.value.trim() || "تجربة");
     location.href = "dashboard.html";
@@ -189,4 +189,3 @@ $("#logout").onclick = () => {
 
 setMode("login");
 drawAccount();
-drawCart();

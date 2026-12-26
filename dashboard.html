@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>لوحة الأرقام | دكان الاريزو</title>
+    <title>لوحة التحكم | دكان الاريزو</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0B0F14" />
     <script>
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=21" />
+    <link rel="stylesheet" href="style.css?v=24" />
+    <link rel="stylesheet" href="admin.css?v=24" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -58,45 +59,66 @@
       </symbol>
     </svg>
 
-    <header class="top solid" id="top">
-      <a class="logo" href="index.html"
-        ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
-        الاريزو</a
-      >
-      <nav id="nav" class="nav" aria-label="أقسام الصفحة">
-        <a href="index.html#parts">اختار من العربية</a>
-        <a href="index.html#cats">الأقسام</a>
-        <a href="index.html#products">المنتجات</a>
-        <a href="index.html#kit">طقم الزيت</a>
-        <a href="index.html#check">الأعطال</a>
-        <a href="index.html#ask">صوّر القطعة</a>
-      </nav>
-      <div class="tools">
-        <a class="icon-btn user-btn" id="userBtn" href="login.html"
-          ><svg class="i"><use href="#i-user" /></svg><span>دخول</span></a
+    <div class="admin">
+      <header class="admin-bar">
+        <a class="logo" href="#numbers"
+          ><img src="images/logo.webp" alt="" width="62" height="62" />لوحة
+          التحكم</a
         >
-        <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
-          <svg class="i"><use href="#i-cart" /></svg
-          ><span class="count" id="cartCount" hidden>0</span>
-        </button>
         <button
-          class="icon-btn menu-btn"
-          id="menuBtn"
-          aria-label="القايمة"
+          type="button"
+          class="icon-btn"
+          id="sideBtn"
+          aria-label="افتح القايمة"
           aria-expanded="false"
-          aria-controls="nav"
+          aria-controls="side"
         >
           <svg class="i"><use href="#i-menu" /></svg>
         </button>
-      </div>
-    </header>
-
-    <main class="dash">
+      </header>
+      <div class="side-veil" id="sideVeil" hidden></div>
+      <aside class="side" id="side" aria-label="قايمة لوحة التحكم">
+        <div class="side-top">
+          <a class="logo" href="#numbers"
+            ><img src="images/logo.webp" alt="" width="62" height="62" />لوحة
+            التحكم</a
+          >
+          <button
+            type="button"
+            class="icon-btn"
+            id="sideClose"
+            aria-label="اقفل القايمة"
+          >
+            <svg class="i"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <nav aria-label="صفحات اللوحة">
+          <a href="#numbers" data-view="numbers">الأرقام</a>
+          <a href="#cats" data-view="cats">الأقسام</a>
+          <a href="#products" data-view="products">كل المنتجات</a>
+          <div id="sideCats"></div>
+          <a href="#settings" data-view="settings">الإعدادات</a>
+        </nav>
+        <div class="side-foot">
+          <a href="index.html" target="_blank" rel="noopener">افتح الموقع</a>
+          <button type="button" id="logout">اخرج</button>
+        </div>
+      </aside>
+      <div class="admin-main">
+        <div class="publish" id="publish" hidden>
+          <p>
+            <b>عندك تعديلات ظاهرة على الجهاز ده بس.</b> عشان توصل لكل العملاء،
+            نزّل الملف وحطه في فولدر الموقع مكان edits.js.
+          </p>
+          <button type="button" class="btn dark" id="download">
+            نزّل ملف النشر
+          </button>
+        </div>
+    <main class="dash" data-page="numbers">
       <div class="dash-head">
         <div class="wrap">
           <div class="dash-bar">
             <h1>أرقام المحل</h1>
-            <button type="button" class="link" id="logout">اخرج</button>
           </div>
           <p class="demo">
             <b>أرقام تجريبية.</b> الطلبات والمبيعات هنا مش حقيقية، لحد ما الموقع
@@ -154,9 +176,10 @@
         <section>
           <h2>الأكتر مبيعًا</h2>
           <ol class="best" id="best"></ol>
+          <nav class="pager" id="bestPages" aria-label="صفحات الأكتر مبيعًا" hidden></nav>
         </section>
         <section class="wide">
-          <h2>آخر الطلبات</h2>
+          <h2>الطلبات</h2>
           <div class="table-box">
             <table class="orders">
               <thead>
@@ -171,6 +194,7 @@
               <tbody id="orders"></tbody>
             </table>
           </div>
+          <nav class="pager" id="orderPages" aria-label="صفحات الطلبات" hidden></nav>
         </section>
         <section class="wide stock">
           <div>
@@ -182,7 +206,8 @@
             <thead>
               <tr>
                 <th scope="col">القسم</th>
-                <th scope="col">المنتجات</th>
+                <th scope="col">شغال</th>
+                <th scope="col">موقوف</th>
                 <th scope="col">من غير سعر</th>
               </tr>
             </thead>
@@ -192,38 +217,227 @@
       </div>
     </main>
 
-    <!-- الفوتر بيتكتب من shop.js: العنوان والتليفون والمواعيد في SHOP -->
-    <footer id="footer"></footer>
+        <main class="manage wrap" data-page="products" hidden>
+          <div class="manage-head">
+            <h1 id="prodTitle"></h1>
+            <button type="button" class="btn amber" id="addProduct">
+              ضيف منتج
+            </button>
+          </div>
+          <p class="note" id="prodOff" hidden>
+            القسم ده موقوف، فمنتجاته مش ظاهرة للعملاء.
+          </p>
+          <div class="tools-row">
+            <input
+              class="search"
+              id="search"
+              type="search"
+              placeholder="دوّر باسم المنتج"
+              aria-label="دوّر باسم المنتج"
+            />
+            <div class="chips" id="states" role="group" aria-label="الحالة"></div>
+          </div>
+          <table class="prods" id="prodTable">
+            <thead>
+              <tr>
+                <th scope="col">المنتج</th>
+                <th scope="col">السعر</th>
+                <th scope="col">الخصم</th>
+                <th scope="col">الحالة</th>
+                <th scope="col">تعديل</th>
+              </tr>
+            </thead>
+            <tbody id="prodRows"></tbody>
+          </table>
+          <p class="none" id="prodNone" hidden></p>
+          <nav class="pager" id="prodPages" aria-label="صفحات المنتجات" hidden></nav>
+        </main>
 
-    <!-- السلة -->
-    <div class="veil" id="veil" hidden></div>
-    <aside
-      class="drawer"
-      id="drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-label="السلة"
-      inert
-    >
-      <div class="drawer-head">
-        <h2>السلة</h2>
-        <button class="clear" id="cartClear" hidden>فضّي السلة</button>
-        <button class="icon-btn" id="cartClose" aria-label="اقفل السلة">
-          <svg class="i"><use href="#i-close" /></svg>
-        </button>
+        <main class="manage wrap" data-page="cats" hidden>
+          <div class="manage-head">
+            <h1>الأقسام</h1>
+            <button type="button" class="btn amber" id="addCat">ضيف قسم</button>
+          </div>
+          <ul class="cat-rows" id="catRows"></ul>
+          <nav class="pager" id="catPages" aria-label="صفحات الأقسام" hidden></nav>
+          <!-- صور الأقسام الأصلية، نفس اللي في الصفحة الرئيسية -->
+          <div id="catPics" hidden>
+            <i data-c="oils" data-src="images/cat-oil.webp"></i>
+            <i data-c="fluids" data-src="images/cat-fluids.webp"></i>
+            <i data-c="body" data-src="images/cat-body.webp"></i>
+            <i data-c="screens" data-src="images/cat-screens.webp"></i>
+            <i data-c="electric" data-src="images/cat-electric.webp"></i>
+            <i data-c="brakes" data-src="images/cat-brakes.webp"></i>
+            <i data-c="filters" data-src="images/cat-filters.webp"></i>
+            <i data-c="scents" data-src="images/cat-fresh.webp"></i>
+            <i data-c="accessories" data-src="images/cat-cabin.webp"></i>
+          </div>
+        </main>
+
+        <main class="manage wrap" data-page="settings" hidden>
+          <div class="manage-head">
+            <h1>الإعدادات</h1>
+          </div>
+          <form class="settings" id="setForm" novalidate>
+            <section>
+              <h2>بيانات المحل</h2>
+              <div class="field">
+                <label for="sWa">رقم واتساب الطلبات</label>
+                <input id="sWa" name="whatsapp" type="tel" dir="ltr" autocomplete="off" aria-describedby="waHint" />
+                <p class="hint" id="waHint">كل طلبات السلة والأسئلة بتتبعت على الرقم ده.</p>
+                <p class="err" data-err="whatsapp"></p>
+              </div>
+              <div class="field">
+                <label for="sPhone">تليفون المحل</label>
+                <input id="sPhone" name="phone" type="tel" dir="ltr" autocomplete="off" />
+                <p class="err" data-err="phone"></p>
+              </div>
+              <div class="field">
+                <label for="sAddress">العنوان</label>
+                <input id="sAddress" name="address" autocomplete="off" />
+                <p class="err" data-err="address"></p>
+              </div>
+              <div class="field">
+                <label for="sMap">لينك المكان على خرايط جوجل</label>
+                <input id="sMap" name="map" type="url" dir="ltr" autocomplete="off" />
+                <p class="err" data-err="map"></p>
+              </div>
+            </section>
+            <section>
+              <h2>مواعيد المحل</h2>
+              <ul class="hours" id="hours"></ul>
+              <p class="err" data-err="hours"></p>
+            </section>
+            <div class="box-foot">
+              <button class="btn amber">احفظ الإعدادات</button>
+            </div>
+          </form>
+          <section class="undo" id="undo" hidden>
+            <h2>الرجوع لآخر نسخة منشورة</h2>
+            <p>بيمسح من الجهاز ده كل تعديل لسه منزلش في ملف النشر: منتجات وأقسام وخصومات وإعدادات.</p>
+            <button type="button" class="remove" id="undoBtn"></button>
+          </section>
+        </main>
       </div>
-      <ul id="cartList"></ul>
-      <div class="drawer-foot" id="cartFoot">
-        <div>
-          <span>الإجمالي من غير الشحن</span><strong id="cartTotal"></strong>
+    </div>
+
+    <dialog id="prodBox" aria-labelledby="prodBoxTitle">
+      <form id="prodForm" novalidate>
+        <div class="box-head">
+          <h2 id="prodBoxTitle"></h2>
+          <button type="button" class="icon-btn" data-close aria-label="اقفل">
+            <svg class="i"><use href="#i-close" /></svg>
+          </button>
         </div>
-        <a class="btn amber" id="checkout" target="_blank" rel="noopener"
-          >ابعت الطلب على واتساب</a
-        >
-      </div>
-    </aside>
+        <div class="field">
+          <label for="fCat">القسم</label>
+          <select id="fCat" name="cat"></select>
+        </div>
+        <div class="field" id="nameRow">
+          <label for="fName">اسم المنتج</label>
+          <input id="fName" name="name" autocomplete="off" />
+          <p class="err" data-err="name"></p>
+        </div>
+        <div class="two" id="oilFields">
+          <div class="field">
+            <label for="fBrand">الشركة</label>
+            <select id="fBrand" name="brand"></select>
+          </div>
+          <div class="field">
+            <label for="fType">النوع</label>
+            <select id="fType" name="type"></select>
+          </div>
+          <div class="field">
+            <label for="fLine">اسم الزيت</label>
+            <input id="fLine" name="line" dir="ltr" autocomplete="off" />
+            <p class="err" data-err="line"></p>
+          </div>
+          <div class="field">
+            <label for="fGrade">اللزوجة</label>
+            <input id="fGrade" name="grade" dir="ltr" autocomplete="off" />
+            <p class="err" data-err="grade"></p>
+          </div>
+          <div class="field">
+            <label for="fSize">حجم العبوة باللتر</label>
+            <input id="fSize" name="size" type="number" min="1" inputmode="numeric" value="4" />
+            <p class="err" data-err="size"></p>
+          </div>
+          <div class="field">
+            <label for="fKm">التغيير كل</label>
+            <select id="fKm" name="km">
+              <option value="3">3,000 كم</option>
+              <option value="5">5,000 كم</option>
+              <option value="10" selected>10,000 كم</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fPrice">السعر بالجنيه</label>
+          <input id="fPrice" name="price" type="number" min="0" inputmode="numeric" aria-describedby="priceHint" />
+          <p class="hint" id="priceHint">سيبه فاضي لو عايزه يظهر "السعر على واتساب".</p>
+          <p class="err" data-err="price"></p>
+        </div>
+        <label class="tick"><input type="checkbox" name="saleOn" />عليه خصم</label>
+        <div class="field" id="saleRow">
+          <label for="fSale">السعر بعد الخصم</label>
+          <input id="fSale" name="sale" type="number" min="1" inputmode="numeric" />
+          <p class="err" data-err="sale"></p>
+        </div>
+        <div class="field" id="noteRow">
+          <label for="fNote">ملحوظة للعميل</label>
+          <input id="fNote" name="note" autocomplete="off" />
+        </div>
+        <div>
+          <div class="pic">
+            <img alt="صورة المنتج" />
+            <label class="edit">اختار صورة<input type="file" name="img" accept="image/*" /></label>
+          </div>
+          <p class="err" data-err="img"></p>
+        </div>
+        <label class="tick"><input type="checkbox" name="on" />شغال وظاهر للعملاء</label>
+        <div class="box-foot">
+          <button class="btn amber">احفظ</button>
+          <button type="button" class="remove" id="prodDelete" hidden></button>
+        </div>
+      </form>
+    </dialog>
 
-    <script src="shop.js?v=21"></script>
-    <script src="dashboard.js?v=21"></script>
+    <dialog id="catBox" aria-labelledby="catBoxTitle">
+      <form id="catForm" novalidate>
+        <div class="box-head">
+          <h2 id="catBoxTitle"></h2>
+          <button type="button" class="icon-btn" data-close aria-label="اقفل">
+            <svg class="i"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="field">
+          <label for="cTitle">اسم القسم</label>
+          <input id="cTitle" name="title" autocomplete="off" />
+          <p class="err" data-err="title"></p>
+        </div>
+        <div class="field" id="textRow">
+          <label for="cText">وصف قصير</label>
+          <input id="cText" name="text" autocomplete="off" />
+        </div>
+        <div>
+          <div class="pic">
+            <img alt="صورة القسم" />
+            <label class="edit">اختار صورة<input type="file" name="img" accept="image/*" /></label>
+          </div>
+          <p class="err" data-err="img"></p>
+        </div>
+        <label class="tick"><input type="checkbox" name="on" />شغال وظاهر للعملاء</label>
+        <div class="box-foot">
+          <button class="btn amber">احفظ</button>
+          <button type="button" class="remove" id="catDelete" hidden></button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="edits.js"></script>
+    <script src="shop.js?v=24"></script>
+    <script src="dashboard.js?v=24"></script>
+    <script src="admin.js?v=24"></script>
   </body>
 </html>

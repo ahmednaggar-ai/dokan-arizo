@@ -56,7 +56,8 @@ let openId = null, showPart = () => { };
 // السهم في الليستة بيفتح القسم كله، وزرار النقطة بيفتحه والقطعة بتاعتها في الأول
 const rowPage = id => pageOf(PARTS[id][1]);
 const dotPage = id => rowPage(id) + (PARTS[id][5] ? '&p=' + PARTS[id][5] : '');
-partsList.innerHTML = ROWS.map(id => {
+const inShop = id => { const cat = PARTS[id][1]; return shown({ cat }) && (id === 'oil' ? OILS.length : inCat(cat).length); }; // القسم شغال وفيه منتجات؟
+partsList.innerHTML = ROWS.filter(inShop).map(id => {
   const oil = id === 'oil', cat = PARTS[id][1], items = inCat(cat), c = CATS.find(c => c.cat === cat);
   const img = oil ? 'images/castrol-edge-5w30.webp' : items[0].img, sub = oil ? `${OILS.length} نوع من ${BRANDS.length} شركات` : c.text;
   return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${img}" alt="" loading="lazy"><b>${c.title}</b><span>${sub}</span></button><a class="add" href="${rowPage(id)}" aria-label="افتح صفحة ${c.title}">${icon('next')}</a></li>`;
@@ -76,7 +77,7 @@ function startCar() {
   const car = $('#car'), cv = $('#orbit'), cx = cv.getContext('2d'), dots = $('#dots'), beams = $('#beams'), rail = $('#railDot');
   const frames = [];
   let pos = calm ? HOME : 46, target = HOME, vel = 0, raf = 0, drawn = null, flipped = false, dragging = false, lastX = 0, lastT = 0, flick = 0;
-  dots.innerHTML = Object.entries(PARTS).map(([id, [name]], n) =>
+  dots.innerHTML = Object.entries(PARTS).filter(([id]) => inShop(id)).map(([id, [name]], n) =>
     `<button class="dot" style="--n:${n}" data-spot="${id}" aria-pressed="${id === openId}"><i>${icon('plus')}</i><span>${name}</span></button>`).join('');
 
   function render() {
@@ -184,18 +185,35 @@ function startCar() {
 stage.classList.add('wait');
 new IntersectionObserver((es, o) => { const e = es.at(-1); if (e.isIntersecting) { o.disconnect(); startCar(); } }, { rootMargin: '1400px 0px' }).observe(stage);
 
+/* ===== مربعات الأقسام: التسعة الأساسيين في index.html، والتعديلات والجديد من اللوحة ===== */
+{
+  const box = $('#cats');
+  for (const c of CATS) {
+    let t = $(`.tile[href="${pageOf(c.cat)}"]`, box);
+    if (c.off) { t?.remove(); continue; }
+    if (!t) {
+      box.insertAdjacentHTML('beforeend', `<a class="tile reveal" href="${pageOf(c.cat)}"><img alt="" loading="lazy"><span></span></a>`);
+      t = box.lastElementChild; $('img', t).src = c.img || inCat(c.cat)[0]?.img || 'images/bg-parts.webp';
+    }
+    if (c.added || EDITS.cats[c.slug]) { $('span', t).textContent = c.title; if (c.img) $('img', t).src = c.img; }
+  }
+  // آخر مربع بياخد المساحة الفاضية في صفه: 5 أعمدة، أو 4، أو 2 على حسب الشاشة
+  const n = $$('.tile:not(.big)', box).length, last = box.lastElementChild, fill = (n, k) => n % k ? k + 1 - n % k : 1;
+  if (last) { last.style.setProperty('--s5', !$('.big', box) ? fill(n, 5) : n > 8 ? fill(n - 8, 5) : fill(n, 4)); last.style.setProperty('--s4', fill(n, 4)); last.style.setProperty('--s2', fill(n, 2)); }
+}
+
 /* ===== المنتجات ===== */
 const grid = $('#grid'), chips = $('#chips');
 let cat = 'الكل';
 $('#fYear').value = year;
-chips.innerHTML = ['الكل', ...new Set(PRODUCTS.map(p => p.cat))].map(c => `<button data-c="${c}">${c}</button>`).join('');
+chips.innerHTML = ['الكل', ...new Set(PRODUCTS.filter(shown).map(p => p.cat))].map(c => `<button data-c="${c}">${c}</button>`).join('');
 function drawGrid() {
   $$('button', chips).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat));
-  grid.innerHTML = PRODUCTS.filter(p => cat === 'الكل' || p.cat === cat).map((p, i) => `
+  grid.innerHTML = PRODUCTS.filter(p => shown(p) && (cat === 'الكل' || p.cat === cat)).map((p, i) => `
     <article class="card enter" style="--n:${i}">
-      <div class="ph"><img src="${p.img}" alt="${p.name}"></div>
+      <div class="ph"><img src="${p.img}" alt="${p.name}">${saleTag(p)}</div>
       <div class="bd"><h3>${p.name}</h3><span class="fit">${icon('check')}أريزو 5 موديل ${year}</span></div>
-      <div class="buy"><strong${p.price ? '' : ' class="ask"'}>${priceOf(p)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
+      <div class="buy"><strong${p.price ? '' : ' class="ask"'}>${priceOf(p)}${wasOf(p)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
     </article>`).join('');
 }
 const pickCat = c => { cat = c; drawGrid(); };
@@ -204,12 +222,14 @@ $('#finder').onsubmit = e => { e.preventDefault(); setYear($('#fYear').value); $
 
 /* ===== عربيتك بتشتكي من إيه؟ ===== */
 const faults = $('#faults'), fix = $('#fix');
+for (const f of FAULTS) f.items = f.items.filter(id => shown(find(id))); // الموقوف من اللوحة ميترشحش
+FAULTS.splice(0, FAULTS.length, ...FAULTS.filter(f => f.items.length));
 faults.innerHTML = FAULTS.map(f => `<button type="button">${f.name}</button>`).join('');
 function showFault(i) {
   const f = FAULTS[i], items = f.items.map(find), page = CATS.find(c => c.cat === items[0].cat);
   $$('button', faults).forEach((b, n) => b.setAttribute('aria-pressed', n === i));
   fix.innerHTML = `<div class="fix-in"><h3>${f.name}</h3><p>${f.cause}</p>${f.stop ? `<p class="stop">${f.stop}</p>` : ''}
-    <ul>${items.map(p => `<li><img src="${p.img}" alt=""><div><b>${p.name}</b><span>${priceOf(p)}</span></div><button class="add" data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`).join('')}</ul>
+    <ul>${items.map(p => `<li><img src="${p.img}" alt=""><div><b>${p.name}</b><span>${priceOf(p)}${wasOf(p)}</span></div><button class="add" data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`).join('')}</ul>
     <a href="${pageOf(page.cat)}">كل منتجات ${page.title}${icon('next')}</a></div>`;
 }
 faults.onclick = e => {

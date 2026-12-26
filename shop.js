@@ -1,10 +1,12 @@
-/* دكان الاريزو: المنتجات والأسعار والهيدر والسلة. مشترك بين index.html و oils.html و category.html */
+/* دكان الاريزو: الأقسام والمنتجات والأسعار. مشترك بين كل الصفحات.
+   الهيدر والفوتر والسلة في shell.js، وتعديلات لوحة التحكم في edits.js */
 "use strict";
 
-/* ===== إعدادات تعدلها ===== */
+/* ===== إعدادات المحل =====
+   دي القيم الأصلية. اللي بيتغير من صفحة الإعدادات في اللوحة بييجي فوقها */
 // رقم واتساب المحل بالصيغة الدولية من غير + (مثال: 2010xxxxxxxx).
 // لو سبته فاضي، واتساب هيفتح ويخلي العميل يختار يبعت لمين.
-const WHATSAPP = "201558802448";
+let WHATSAPP = "201558802448";
 
 // بيانات المحل اللي في الفوتر. المواعيد بنظام 24 ساعة: [من، لحد]، و null يعني مقفول
 const SHOP = {
@@ -841,28 +843,89 @@ const OILS = [
   photo: o.photo || 4,
   img: `images/${o.brand === "castrol" ? "castrol" : "oil"}-${o.id}.webp`,
 }));
+
+/* ===== تعديلات لوحة التحكم =====
+   اللي منشور للكل في edits.js، واللي لسه على جهاز صاحب المحل في localStorage. الأحدث فيهم هو اللي بيشتغل.
+   items و cats: تعديل على حاجة موجودة. addItems و addCats: حاجة جديدة */
+const NO_EDITS = { at: 0, shop: {}, items: {}, cats: {}, addItems: [], addCats: [] };
+const PUBLISHED = { ...NO_EDITS, ...(typeof SHOP_EDITS === "object" && SHOP_EDITS) };
+let EDITS = PUBLISHED;
+try {
+  const mine = JSON.parse(localStorage.getItem("dokan-edits"));
+  if (mine && mine.at > PUBLISHED.at) EDITS = { ...NO_EDITS, ...mine };
+} catch {}
+// full: السعر الأصلي. price: اللي العميل هيدفعه. was: السعر القديم لو عليه خصم. off: موقوف
+const tune = (p) => {
+  const t = { ...p, ...EDITS.items[p.id] };
+  t.full = t.price;
+  if (t.saleOn && t.sale > 0 && t.sale < t.price) {
+    t.was = t.price;
+    t.price = t.sale;
+  }
+  return t;
+};
+// الإعدادات: المواعيد بترتيب SHOP.hours، وكل يوم [من، لحد] أو null
+const useShop = ({ whatsapp, hours, ...rest }) => {
+  if (whatsapp) WHATSAPP = whatsapp;
+  Object.assign(SHOP, rest);
+  if (hours) SHOP.hours.forEach((d, i) => (d[1] = hours[i]));
+};
+useShop(EDITS.shop);
+CATS.push(...EDITS.addCats.map((c) => ({ ...c, cat: c.slug, added: true })));
+CATS.forEach((c) => Object.assign(c, EDITS.cats[c.slug]));
+MORE.push(...EDITS.addItems.filter((p) => !p.oil).map((p) => ({ ...p, added: true })));
+for (const list of [PRODUCTS, MORE]) list.forEach((p, i) => (list[i] = tune(p)));
+for (const p of EDITS.addItems.filter((p) => p.oil))
+  OILS.push({
+    ...p.oil,
+    id: p.id,
+    one: true,
+    sizes: { [p.oil.size]: p.price },
+    photo: p.oil.size,
+    text: p.note || "",
+    img: p.img,
+  });
+// بيظهر للعميل؟ المنتج شغال، وقسمه شغال
+const shown = (p) => !p.off && !CATS.find((c) => c.cat === p.cat)?.off;
+
 // كل حجم منتج لوحده في السلة. الـ 4 لتر رقمه من غير زيادة، والباقي زي edge-5w30@1
 const OIL_1L = { "edge-5w30": "images/castrol-edge-5w30-1l.webp" };
 const oilItem = (o, l) => {
   // \u2066 و \u2069 بيثبتوا ترتيب الإنجليزي جوه الجملة العربي
   const own = l === 1 && OIL_1L[o.id];
-  return {
-    id: l === 4 ? o.id : `${o.id}@${l}`,
+  const added = o.one && EDITS.addItems.find((p) => p.id === o.id);
+  return tune({
+    ...(added && { ...added, added: true }),
+    id: l === 4 || o.one ? o.id : `${o.id}@${l}`,
     size: l,
     price: o.sizes[l],
     cat: "زيوت",
     img: own || o.img,
     photo: own ? 1 : o.photo,
     name: `زيت ${BRANDS.find((b) => b.id === o.brand).name} \u2066${o.line} ${o.grade}\u2069 عبوة ${l} لتر`,
-  };
+  });
 };
 const OIL_ITEMS = OILS.flatMap((o) =>
   Object.keys(o.sizes).map((l) => oilItem(o, +l)),
 );
+// الحجم الموقوف ميظهرش في صفحة الزيوت، والزيت اللي كل أحجامه موقوفة يختفي
+for (const o of OILS)
+  for (const l of Object.keys(o.sizes))
+    if (!shown(oilItem(o, +l))) o.sizes[l] = null;
+OILS.splice(
+  0,
+  OILS.length,
+  ...OILS.map((o) => ({
+    ...o,
+    sizes: Object.fromEntries(
+      Object.entries(o.sizes).filter(([, price]) => price !== null),
+    ),
+  })).filter((o) => Object.keys(o.sizes).length),
+);
 // الزيت اللي بيظهر أول واحد في منتجات الصفحة الرئيسية، بنفس اسمه وسعره في صفحة الزيوت
 PRODUCTS.unshift({
   ...OIL_ITEMS.find((p) => p.id === "edge-5w30"),
-  img: "images/p-real-castrol.webp",
+  img: EDITS.items["edge-5w30"]?.img || "images/p-real-castrol.webp",
 });
 const SCENTS = [
   {
@@ -939,91 +1002,33 @@ const FAULTS = [
 ];
 
 // منتجات قسم: الأكتر طلباً الأول وبعده الباقي
-const inCat = (cat) => [...PRODUCTS, ...MORE].filter((p) => p.cat === cat);
+const inCat = (cat) =>
+  [...PRODUCTS, ...MORE].filter((p) => p.cat === cat && shown(p));
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const money = (n) => n.toLocaleString("en-US") + " ج.م";
 const ASK = "السعر على واتساب",
   priceOf = (p) => (p.price ? money(p.price) : ASK);
+// السعر القديم مشطوب، وعلامة الخصم على الصورة
+const wasOf = (p) => (p.was ? ` <s>${money(p.was)}</s>` : "");
+const saleTag = (p) =>
+  p.was
+    ? `<em class="sale">خصم ${Math.max(1, Math.round((1 - p.price / p.was) * 100))}%</em>`
+    : "";
+// الساعة زي ما بتتقال: 13 → "1 الضهر"
+const clock = (h) =>
+  h === 24 || h === 0
+    ? "12 بالليل"
+    : h === 12
+      ? "12 الضهر"
+      : h < 12
+        ? h + " الصبح"
+        : h - 12 + (h < 16 ? " الضهر" : h < 19 ? " العصر" : " بالليل");
 const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ===== الهيدر ===== */
-const top_ = $("#top"),
-  nav = $("#nav"),
-  menuBtn = $("#menuBtn");
-const setMenu = (on) => {
-  nav.classList.toggle("open", on);
-  top_.classList.toggle("menu", on);
-  menuBtn.setAttribute("aria-expanded", on);
-};
-menuBtn.onclick = () => setMenu(!nav.classList.contains("open"));
-nav.onclick = (e) => {
-  if (e.target.closest("a")) setMenu(false);
-};
-
-/* ===== روابط الأقسام فوق في صفحات الأقسام ===== */
-const drawCatNav = (now) => {
-  $("#catNav").innerHTML = CATS.map(
-    (c) =>
-      `<a href="${pageOf(c.cat)}"${c.slug === now ? ' aria-current="page"' : ""}>${c.title}</a>`,
-  ).join("");
-  $("#catNav [aria-current]").scrollIntoView({
-    block: "nearest",
-    inline: "center",
-    behavior: "instant",
-  }); // على الموبايل الشريط بيتسحب
-};
-
-/* ===== الفوتر ===== */
-{
-  const at = $("#film") ? "" : "index.html";
-  const clock = (h) =>
-    h === 24 || h === 0
-      ? "12 بالليل"
-      : h === 12
-        ? "12 الضهر"
-        : h < 12
-          ? h + " الصبح"
-          : h - 12 + (h < 16 ? " الضهر" : h < 19 ? " العصر" : " بالليل");
-  // اليوم والساعة بتوقيت القاهرة، حتى لو جهاز العميل على توقيت تاني
-  const now = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Africa/Cairo",
-      weekday: "short",
-      hour: "numeric",
-      hourCycle: "h23",
-    })
-      .formatToParts(new Date())
-      .map((p) => [p.type, p.value]),
-  );
-  const today = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(
-      now.weekday,
-    ),
-    slot = SHOP.hours[today][1];
-  const open = slot && +now.hour >= slot[0] && +now.hour < slot[1];
-  $("#footer").innerHTML = `<div class="wrap">
-    <div>
-      <a class="logo" href="${at || "#film"}"><img src="images/logo.webp" alt="" width="62" height="62">دكان الاريزو</a>
-      <p>قطع غيار وزيوت وإكسسوارات لعربيات أريزو 5. متجر مستقل، مش تابع لشركة شيري.</p>
-      <nav aria-label="روابط"><a href="${at}#cats">الأقسام</a><a href="${at}#products">المنتجات</a><a href="oils.html">زيوت المحرك</a><a href="${at}#kit">طقم الزيت</a><a href="${at}#check">عربيتك بتشتكي؟</a><a href="${at}#ask">صوّر القطعة</a></nav>
-    </div>
-    <address>
-      <h2>زورنا أو كلمنا</h2>
-      <a class="tel" href="tel:+2${SHOP.phone}" dir="ltr">${SHOP.phone.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3")}</a>
-      <p>${SHOP.address}</p>
-      <a class="btn amber" href="${SHOP.map}" target="_blank" rel="noopener">افتح المكان على الخريطة</a>
-    </address>
-    <div>
-      <h2>مواعيد المحل <span class="${open ? "open" : ""}">${open ? "مفتوح دلوقتي" : "مقفول دلوقتي"}</span></h2>
-      <dl>${SHOP.hours.map(([d, h], i) => `<div${i === today ? ' class="today"' : ""}><dt>${d}</dt><dd>${h ? `${clock(h[0])} لـ ${clock(h[1])}` : "مقفول"}</dd></div>`).join("")}</dl>
-    </div>
-  </div>`;
-}
-
-/* ===== موديل العربية ===== */
 const find = (id) =>
   PRODUCTS.find((p) => p.id === id) ||
   MORE.find((p) => p.id === id) ||
@@ -1035,188 +1040,18 @@ const find = (id) =>
     price: 150,
     img: "images/cat-fresh.webp",
   });
-let year = "2022";
-try {
-  year = localStorage.getItem("dokan-year") || year;
-} catch {}
-const setYear = (y) => {
-  year = y;
-  try {
-    localStorage.setItem("dokan-year", y);
-  } catch {}
-};
 
 /* ===== الحساب =====
-   الدخول نفسه في login.js. هنا إيميل اللي داخل بس، عشان الزرار اللي في الهيدر */
-// true: الدخول من غير أي تحقق، وبيودي على لوحة الأرقام. خليها false قبل ما الموقع ينزل للعملاء
+   الدخول نفسه في login.js. هنا إيميل اللي داخل بس */
+// true: الدخول من غير أي تحقق، وبيودي على لوحة التحكم. خليها false قبل ما الموقع ينزل للعملاء
 const OPEN_LOGIN = true;
 let user = "";
 try {
   user = localStorage.getItem("dokan-user") || "";
 } catch {}
-const drawUser = () => {
-  $("#userBtn span").textContent = user ? "حسابي" : "دخول";
-  $("#userBtn").classList.toggle("in", !!user);
-  $("#userBtn").href = user && OPEN_LOGIN ? "dashboard.html" : "login.html";
-};
 const setUser = (mail) => {
   user = mail;
   try {
     localStorage.setItem("dokan-user", mail);
   } catch {}
-  drawUser();
 };
-drawUser();
-
-/* ===== السلة ===== */
-let cart = {},
-  sent = null; // آخر طلب اتفتح في واتساب، عشان يقدر يرجّعه
-try {
-  cart = JSON.parse(localStorage.getItem("dokan-cart")) || {};
-} catch {}
-for (const id in cart) if (!find(id) || !(cart[id] > 0)) delete cart[id];
-const drawer = $("#drawer"),
-  veil = $("#veil"),
-  countEl = $("#cartCount");
-function drawCart() {
-  const items = Object.entries(cart),
-    n = items.reduce((s, [, q]) => s + q, 0),
-    total = items.reduce((s, [id, q]) => s + (find(id).price || 0) * q, 0);
-  const open = items.some(([id]) => !find(id).price),
-    sum = !open
-      ? money(total)
-      : total
-        ? money(total) + " + اللي سعره على واتساب"
-        : ASK;
-  countEl.textContent = n;
-  countEl.hidden = !n;
-  $("#cartList").innerHTML =
-    items
-      .map(([id, q]) => {
-        const p = find(id);
-        return `<li><img src="${p.img}" alt=""><div><b>${p.name.replace(/\w+(-\w+)+/g, '<span class="nb">$&</span>')}</b>${priceOf(p)}<div class="row"><span class="qty"><button data-q="1" data-id="${id}" aria-label="زوّد">${icon("plus")}</button><span>${q}</span><button data-q="-1" data-id="${id}" aria-label="قلل">${icon("minus")}</button></span><button class="remove" data-del="${id}" aria-label="حذف ${p.name} من السلة">${icon("trash")}حذف</button></div></div></li>`;
-      })
-      .join("") ||
-    (sent
-      ? '<li class="empty"><b>طلبك اتفتح في واتساب</b>دوس إرسال هناك عشان يوصلنا. لو مبعتوش، رجّع السلة زي ما كانت.<button class="btn" data-undo>رجّع السلة</button></li>'
-      : "") ||
-    '<li class="empty">السلة فاضية. دوس على + جنب أي قطعة عشان تضيفها.</li>';
-  $("#cartFoot").hidden = !n;
-  $("#cartClear").hidden = items.length < 2;
-  $("#cartTotal").textContent = sum;
-  const msg =
-    "طلب من دكان الاريزو (أريزو 5 موديل " +
-    year +
-    "):\n" +
-    items
-      .map(
-        ([id, q]) =>
-          `${q} × ${find(id).name} = ${find(id).price ? money(find(id).price * q) : "محتاج السعر"}`,
-      )
-      .join("\n") +
-    "\nالإجمالي: " +
-    sum;
-  $("#checkout").href =
-    `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
-  try {
-    localStorage.setItem("dokan-cart", JSON.stringify(cart));
-  } catch {}
-}
-function add(id, from) {
-  sent = null;
-  cart[id] = (cart[id] || 0) + 1;
-  drawCart();
-  const bump = () => {
-    countEl.classList.remove("bump");
-    void countEl.offsetWidth;
-    countEl.classList.add("bump");
-  };
-  if (!from || calm) return bump();
-  const a = from.getBoundingClientRect(),
-    b = $("#cartOpen").getBoundingClientRect(),
-    img = new Image();
-  img.src = find(id).img;
-  img.className = "fly";
-  img.alt = "";
-  Object.assign(img.style, {
-    left: a.left + "px",
-    top: a.top + "px",
-    width: a.width + "px",
-    height: a.height + "px",
-  });
-  document.body.append(img);
-  const dx = b.left + b.width / 2 - a.left - a.width / 2,
-    dy = b.top + b.height / 2 - a.top - a.height / 2;
-  img.animate(
-    [
-      { transform: "none" },
-      {
-        transform: `translate(${dx * 0.5}px,${dy * 0.5 - 90}px) scale(.55) rotate(-9deg)`,
-        offset: 0.5,
-      },
-      { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: 0.5 },
-    ],
-    { duration: 750, easing: "cubic-bezier(.5,0,.3,1)" },
-  ).onfinish = () => {
-    img.remove();
-    bump();
-  };
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-add]");
-  if (!b) return;
-  const box = b.closest(".card,.oil,.equation,.fix li");
-  add(b.dataset.add, box && $("img", box));
-});
-$("#cartList").onclick = (e) => {
-  if (e.target.closest("[data-undo]")) {
-    cart = sent;
-    sent = null;
-    drawCart();
-    return $("#cartClose").focus();
-  }
-  const b = e.target.closest("[data-q],[data-del]");
-  if (!b) return;
-  const id = b.dataset.del || b.dataset.id,
-    at = $$("#cartList .remove").findIndex((r) => r.dataset.del === id);
-  cart[id] = b.dataset.del ? 0 : cart[id] + +b.dataset.q;
-  if (cart[id] < 1) delete cart[id];
-  drawCart();
-  // الليستة اتكتبت من جديد: رجّع الفوكس لنفس الزرار، أو للمنتج اللي بعده لو ده اتشال
-  const left = $$("#cartList .remove");
-  (cart[id]
-    ? $(`#cartList [data-q="${b.dataset.q}"][data-id="${id}"]`)
-    : left[Math.min(at, left.length - 1)] || $("#cartClose")
-  ).focus();
-};
-// الطلب راح للواتساب: فضّي السلة، بعد ما اللينك يتفتح بالرسالة كاملة
-$("#checkout").onclick = () =>
-  setTimeout(() => {
-    sent = cart;
-    cart = {};
-    drawCart();
-    $("#cartClose").focus();
-  });
-$("#cartClear").onclick = () => {
-  cart = {};
-  drawCart();
-  $("#cartClose").focus();
-};
-const setDrawer = (on) => {
-  drawer.classList.toggle("open", on);
-  drawer.inert = !on;
-  veil.hidden = !on;
-  document.body.style.overflow = on ? "hidden" : "";
-  (on ? $("#cartClose") : $("#cartOpen")).focus();
-};
-$("#cartOpen").onclick = () => {
-  drawCart();
-  setDrawer(true);
-};
-$("#cartClose").onclick = veil.onclick = () => setDrawer(false);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if (drawer.classList.contains("open")) setDrawer(false);
-    setMenu(false);
-  }
-});

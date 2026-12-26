@@ -1,6 +1,7 @@
 /* دكان الاريزو: صفحة الزيوت. الشركات والأنواع والأسعار في BRANDS و OILS جوه shop.js */
 'use strict';
 
+if (!shown({ cat: 'زيوت' })) location.replace('index.html#cats'); // القسم موقوف من اللوحة
 const list = $('#oils'), groupsEl = $('#groups'), filterEl = $('#filter');
 const brandOf = o => BRANDS.find(b => b.id === o.brand);
 const sizesOf = o => Object.keys(o.sizes).map(Number);
@@ -36,7 +37,8 @@ function fill(card, o) {
   img.alt = 'صورة ' + p.name;
   $$('.sizes button', card).forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === l));
   $('.shot', card).textContent = p.photo === l ? '' : `الصورة لعبوة ${p.photo} لتر`;
-  const price = $('.oil-buy strong', card); price.textContent = priceOf(p); price.className = p.price ? '' : 'ask';
+  const price = $('.oil-buy strong', card); price.innerHTML = priceOf(p) + wasOf(p); price.className = p.price ? '' : 'ask';
+  $('.sale', card)?.remove(); $('.ph', card).insertAdjacentHTML('beforeend', saleTag(p));
   const buy = $('.oil-buy .btn', card); buy.dataset.add = p.id; buy.setAttribute('aria-label', `ضيف ${p.name} للسلة`);
 }
 const cards = mixed.map((o, i) => {

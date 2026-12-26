@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=21" />
+    <link rel="stylesheet" href="style.css?v=24" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -62,37 +62,12 @@
       </symbol>
     </svg>
 
-    <header class="top solid" id="top">
+    <header class="bare wrap">
       <a class="logo" href="index.html"
         ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
         الاريزو</a
       >
-      <nav id="nav" class="nav" aria-label="أقسام الصفحة">
-        <a href="index.html#parts">اختار من العربية</a>
-        <a href="index.html#cats">الأقسام</a>
-        <a href="index.html#products">المنتجات</a>
-        <a href="index.html#kit">طقم الزيت</a>
-        <a href="index.html#check">الأعطال</a>
-        <a href="index.html#ask">صوّر القطعة</a>
-      </nav>
-      <div class="tools">
-        <a class="icon-btn user-btn" id="userBtn" href="login.html"
-          ><svg class="i"><use href="#i-user" /></svg><span>دخول</span></a
-        >
-        <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
-          <svg class="i"><use href="#i-cart" /></svg
-          ><span class="count" id="cartCount" hidden>0</span>
-        </button>
-        <button
-          class="icon-btn menu-btn"
-          id="menuBtn"
-          aria-label="القايمة"
-          aria-expanded="false"
-          aria-controls="nav"
-        >
-          <svg class="i"><use href="#i-menu" /></svg>
-        </button>
-      </div>
+      <a class="link" href="index.html">ارجع للمحل</a>
     </header>
 
     <main class="login">
@@ -163,38 +138,8 @@
       </div>
     </main>
 
-    <!-- الفوتر بيتكتب من shop.js: العنوان والتليفون والمواعيد في SHOP -->
-    <footer id="footer"></footer>
-
-    <!-- السلة -->
-    <div class="veil" id="veil" hidden></div>
-    <aside
-      class="drawer"
-      id="drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-label="السلة"
-      inert
-    >
-      <div class="drawer-head">
-        <h2>السلة</h2>
-        <button class="clear" id="cartClear" hidden>فضّي السلة</button>
-        <button class="icon-btn" id="cartClose" aria-label="اقفل السلة">
-          <svg class="i"><use href="#i-close" /></svg>
-        </button>
-      </div>
-      <ul id="cartList"></ul>
-      <div class="drawer-foot" id="cartFoot">
-        <div>
-          <span>الإجمالي من غير الشحن</span><strong id="cartTotal"></strong>
-        </div>
-        <a class="btn amber" id="checkout" target="_blank" rel="noopener"
-          >ابعت الطلب على واتساب</a
-        >
-      </div>
-    </aside>
-
-    <script src="shop.js?v=21"></script>
-    <script src="login.js?v=21"></script>
+    <script src="edits.js"></script>
+    <script src="shop.js?v=24"></script>
+    <script src="login.js?v=24"></script>
   </body>
 </html>

@@ -1,8 +1,8 @@
-/* دكان الاريزو: لوحة الأرقام.
+/* دكان الاريزو: صفحة الأرقام في لوحة التحكم. القايمة والأقسام والمنتجات في admin.js
    الموقع مش بيسجل الطلبات في أي مكان (بتروح على واتساب)، فالطلبات هنا تجريبية ومتولّدة من demoOrders().
    لما يبقى فيه طلبات متسجلة، رجّعها من نفس الدالة بنفس الشكل وكل الأرقام هتتحسب منها:
    [{ no, at: Date, state, items: [{ id, q }] }] من الأحدث للأقدم.
-   قسم "المنتجات في الموقع" حقيقي، ومحسوب من shop.js. */
+   قسم "المنتجات في الموقع" حقيقي، وبيترسم من admin.js. */
 "use strict";
 if (!user) location.replace("login.html");
 
@@ -20,7 +20,7 @@ const STATES = {
 
 /* ===== طلبات تجريبية: ثابتة لكل يوم، فالأرقام متتغيرش مع كل ريفريش ===== */
 function demoOrders() {
-  const pool = CATALOG.filter((p) => p.price);
+  const pool = CATALOG.filter((p) => p.price && !p.added);
   // الحاجات اللي بتتغير كتير بتتطلب أكتر
   const weight = { زيوت: 5, فلاتر: 14, فرامل: 5, كهرباء: 4, سوائل: 3 };
   const bag = pool.flatMap((p) => Array(weight[p.cat] || 2).fill(p));
@@ -75,6 +75,32 @@ const title = (p) => p.name.replace(/\w+(-\w+)+/g, '<span class="nb">$&</span>')
 const num = (n) => n.toLocaleString("en-US");
 const dayName = (d, o = { day: "numeric", month: "long" }) => d.toLocaleDateString("ar-EG-u-nu-latn", o);
 
+/* ===== تقسيم القوايم صفحات =====
+   بترجّع اللي في الصفحة الحالية من list، وبترسم الأزرار في box. redraw بترسم القايمة تاني لما الصفحة تتغير */
+const PAGE = {};
+function paged(box, list, size, redraw) {
+  const nav = $("#" + box),
+    last = Math.max(1, Math.ceil(list.length / size)),
+    now = (PAGE[box] = clamp(PAGE[box] || 1, 1, last)),
+    from = (now - 1) * size,
+    near = [...new Set([1, now - 1, now, now + 1, last])].filter((n) => n >= 1 && n <= last);
+  nav.hidden = !list.length;
+  nav.innerHTML = `<p>${num(from + 1)} لـ ${num(Math.min(from + size, list.length))} من ${num(list.length)}</p><div>
+    <button type="button" data-p="${now - 1}" data-k="prev" aria-label="الصفحة اللي قبلها"${now === 1 ? " disabled" : ""}>${icon("prev")}</button>${near
+      .map((n, i) => `${i && n - near[i - 1] > 1 ? "<span>…</span>" : ""}<button type="button" data-p="${n}" data-k="${n}" aria-label="صفحة ${n}"${n === now ? ' aria-current="page"' : ""}>${num(n)}</button>`)
+      .join("")}<button type="button" data-p="${now + 1}" data-k="next" aria-label="الصفحة اللي بعدها"${now === last ? " disabled" : ""}>${icon("next")}</button></div>`;
+  nav.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    PAGE[box] = +b.dataset.p;
+    redraw();
+    ($(`[data-k="${b.dataset.k}"]:not(:disabled)`, nav) || $("[aria-current]", nav))?.focus({ preventScroll: true });
+    const top = nav.parentNode.getBoundingClientRect().top;
+    if (top < 0) scrollBy({ top: top - 76, behavior: "instant" }); // ارجع لأول القايمة
+  };
+  return list.slice(from, from + size);
+}
+
 /* ===== الرسم ===== */
 let range = 30,
   bars = [],
@@ -107,6 +133,7 @@ function draw() {
     .join("");
   drawPlot(start, end, step);
   drawCats(list);
+  PAGE.bestPages = 1;
   drawBest(list);
 }
 
@@ -188,16 +215,17 @@ function drawCats(list) {
 function drawBest(list) {
   const by = {};
   for (const o of list) for (const i of o.items) by[i.id] = (by[i.id] || 0) + i.q;
-  $("#best").innerHTML = Object.entries(by)
+  const rows = Object.entries(by)
     .map(([id, q]) => ({ p: find(id), q }))
-    .sort((a, b) => b.q - a.q || b.p.price * b.q - a.p.price * a.q)
-    .slice(0, 6)
+    .sort((a, b) => b.q - a.q || b.p.price * b.q - a.p.price * a.q);
+  $("#best").innerHTML = paged("bestPages", rows, 6, () => drawBest(list))
     .map(({ p, q }) => `<li><img src="${p.img}" alt="" loading="lazy"><span>${title(p)}</span><strong>${num(q)} قطعة</strong><em>${money(p.price * q)}</em></li>`)
     .join("");
 }
 
-/* ===== آخر الطلبات ===== */
-$("#orders").innerHTML = ORDERS.slice(0, 8)
+/* ===== الطلبات ===== */
+function drawOrders() {
+  $("#orders").innerHTML = paged("orderPages", ORDERS, 10, drawOrders)
   .map((o) => {
     const first = title(find(o.items[0].id)),
       more = o.items.length - 1,
@@ -206,21 +234,8 @@ $("#orders").innerHTML = ORDERS.slice(0, 8)
     return `<tr><th scope="row">${o.no}</th><td>${first}${more ? ` <small>و ${more === 1 ? "منتج كمان" : more + " منتجات كمان"}</small>` : ""}</td><td>${ago ? (ago === 1 ? "امبارح" : dayName(o.at)) : "النهارده"}، ${time}</td><td>${money(cost(o))}</td><td><span class="state ${o.state}">${icon(STATES[o.state][1])}${STATES[o.state][0]}</span></td></tr>`;
   })
   .join("");
-
-/* ===== المنتجات في الموقع: أرقام حقيقية ===== */
-{
-  const rows = CATS.map((c) => {
-      const items = c.cat === "زيوت" ? OIL_ITEMS : inCat(c.cat);
-      return { c, all: items.length, no: items.filter((p) => !p.price).length };
-    }),
-    all = rows.reduce((s, r) => s + r.all, 0),
-    no = rows.reduce((s, r) => s + r.no, 0);
-  $("#stockSum").innerHTML = `عندك <b>${num(all)}</b> منتج معروض، منهم <b>${num(no)}</b> من غير سعر وبيظهر عليهم "${ASK}". كل حجم عبوة زيت محسوب منتج.`;
-  $("#stock").innerHTML = rows
-    .sort((a, b) => b.no - a.no)
-    .map((r) => `<tr><th scope="row"><a href="${pageOf(r.c.cat)}">${r.c.title}</a></th><td>${num(r.all)}</td><td>${r.no ? `<b>${num(r.no)}</b>` : "0"}</td></tr>`)
-    .join("");
 }
+drawOrders();
 
 $("#range").onclick = (e) => {
   const b = e.target.closest("button");
@@ -236,16 +251,10 @@ $("#asTable").onclick = (e) => {
   e.currentTarget.setAttribute("aria-pressed", on);
   e.currentTarget.textContent = on ? "اعرضها رسم" : "اعرضها جدول";
 };
-$("#logout").onclick = () => {
-  setUser("");
-  location.href = "login.html";
-};
 let narrow = innerWidth < 760;
 addEventListener("resize", () => {
   if (narrow !== innerWidth < 760) {
     narrow = !narrow;
-    draw();
+    if (plot.clientWidth) draw();
   }
 });
-draw();
-drawCart();
