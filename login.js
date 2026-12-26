@@ -102,6 +102,12 @@ async function ask(api, body) {
 form.onsubmit = async (e) => {
   e.preventDefault();
   say("");
+  // دخول مفتوح مؤقتًا: أي حاجة مكتوبة، أو حتى فاضي، بتفتح لوحة الأرقام
+  if (OPEN_LOGIN && mode !== "reset") {
+    setUser(email.value.trim() || "تجربة");
+    location.href = "dashboard.html";
+    return;
+  }
   const mail = email.value.trim(),
     word = pass.value,
     okMail = mark(
@@ -170,8 +176,9 @@ $("#forgot").onclick = () => {
 $("#peek").onclick = (e) => {
   const show = pass.type === "password";
   pass.type = show ? "text" : "password";
-  e.currentTarget.textContent = show ? "اخفي" : "اظهر";
+  $("use", e.currentTarget).setAttribute("href", show ? "#i-eye-off" : "#i-eye");
   e.currentTarget.setAttribute("aria-pressed", show);
+  e.currentTarget.setAttribute("aria-label", show ? "اخفي الباسورد" : "اظهر الباسورد");
 };
 $("#logout").onclick = () => {
   setUser("");

@@ -1048,6 +1048,8 @@ const setYear = (y) => {
 
 /* ===== الحساب =====
    الدخول نفسه في login.js. هنا إيميل اللي داخل بس، عشان الزرار اللي في الهيدر */
+// true: الدخول من غير أي تحقق، وبيودي على لوحة الأرقام. خليها false قبل ما الموقع ينزل للعملاء
+const OPEN_LOGIN = true;
 let user = "";
 try {
   user = localStorage.getItem("dokan-user") || "";
@@ -1055,6 +1057,7 @@ try {
 const drawUser = () => {
   $("#userBtn span").textContent = user ? "حسابي" : "دخول";
   $("#userBtn").classList.toggle("in", !!user);
+  $("#userBtn").href = user && OPEN_LOGIN ? "dashboard.html" : "login.html";
 };
 const setUser = (mail) => {
   user = mail;
