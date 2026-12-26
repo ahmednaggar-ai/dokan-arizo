@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=17" />
+    <link rel="stylesheet" href="style.css?v=18" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -26,6 +26,9 @@
         <path d="M12 5v14M5 12h14" />
       </symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+      </symbol>
       <symbol id="i-close" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6L6 18" />
       </symbol>
@@ -81,9 +84,7 @@
         <div class="wrap">
           <nav class="cat-nav" id="catNav" aria-label="أقسام المحل"></nav>
           <h1>زيوت المحرك</h1>
-          <p>
-            اختار اللي يناسبك من الفلتر، وراجع اللزوجة على كتيب عربيتك.
-          </p>
+          <p>اختار اللي يناسبك من الفلتر، وراجع اللزوجة على كتيب عربيتك.</p>
         </div>
       </div>
       <div class="oil-shop wrap">
@@ -108,7 +109,7 @@
           </div>
           <div class="oil-grid" id="oils"></div>
           <p class="oil-none" id="oilNone" hidden>
-            مفيش زيت بالمواصفات دي كلها. شيل اختيار من الفلتر وجرب تاني.
+            مفيش زيت بالمواصفات دي كلها. حذف اختيار من الفلتر وجرب تاني.
           </p>
         </div>
       </div>
@@ -135,6 +136,7 @@
     >
       <div class="drawer-head">
         <h2>السلة</h2>
+        <button class="clear" id="cartClear" hidden>فضّي السلة</button>
         <button class="icon-btn" id="cartClose" aria-label="اقفل السلة">
           <svg class="i"><use href="#i-close" /></svg>
         </button>
@@ -150,7 +152,7 @@
       </div>
     </aside>
 
-    <script src="shop.js?v=17"></script>
-    <script src="oils.js?v=17"></script>
+    <script src="shop.js?v=18"></script>
+    <script src="oils.js?v=18"></script>
   </body>
 </html>

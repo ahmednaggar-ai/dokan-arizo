@@ -305,12 +305,15 @@ footer .today{color:#fff;font-weight:700}
 @keyframes fade{from{opacity:0}}
 .drawer{position:fixed;inset:0 auto 0 0;z-index:50;width:min(430px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(-102%);visibility:hidden;transition:transform .5s var(--out),visibility 0s .5s}
 .drawer.open{transform:none;visibility:visible;transition:transform .5s var(--out)}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
-.drawer h2{font-size:24px}.drawer .icon-btn:hover{background:var(--surface)}
+.drawer-head{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer h2{font-size:24px;margin-inline-end:auto}.drawer .icon-btn:hover{background:var(--surface)}
 .drawer ul{flex:1;overflow:auto;padding:0 20px}
-.drawer li{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.drawer li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
 .drawer li img{width:72px;height:72px;border-radius:8px;object-fit:cover}
-.drawer li div{flex:1;line-height:1.5;min-width:0}
+.drawer li>div{flex:1;line-height:1.5;min-width:0}
+.drawer .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.nb{white-space:nowrap}
+.remove,.clear{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:8px;font-weight:700;font-size:15px;color:#b3141f;transition:background .2s}
+.remove:hover,.clear:hover{background:#b3141f14}.remove .i{width:18px;height:18px}
 .drawer li b{display:block}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;flex:none}
 .qty button{width:40px;height:44px;display:grid;place-items:center}.qty .i{width:16px;height:16px}
