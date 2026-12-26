@@ -4,20 +4,41 @@
 /* ===== اختار القطعة من على العربية =====
    العربية هنا 61 فريم حقيقي (images/orbit) لنص لفة: 0 = من قدام، 30 = من الجنب، 60 = من ورا.
    النص التاني هو نفس الفريمات معكوسة، فاللفة الكاملة 120 خطوة، كل خطوة 3 درجات.
-   كل قطعة: اسمها، والفريم اللي بتبان فيه أحسن، [بتظهر من، لحد]، [رقم أول نقطة، وبعدها مكانها [من الشمال %, من فوق %] كل 5 فريمات]. */
+   كل نقطة: [اسمها، القسم، الفريم اللي بتبان فيه أحسن، [بتظهر من، لحد]،
+   [رقم أول نقطة، وبعدها مكانها [من الشمال %, من فوق %] كل 5 فريمات]، المنتجات اللي تيجي الأول في صفحة القسم]. */
 const HALF = 60, TURN = HALF * 2, HOME = 12;
 const PARTS = {
-  oil: ['زيوت', 8, [0, 37], [0, [50, 43], [44.5, 43], [36.7, 42], [31, 40.5], [24.5, 39.5], [24.5, 38.8], [23, 40], [20, 40], [17, 40]]],
-  plugs: ['كهرباء', 13, [3, 37], [0, [66, 45.5], [63.5, 46], [54.5, 46], [42, 47], [31, 46.5], [20.5, 46.5], [14, 47.5], [11, 46.5], [10, 45]]],
-  pads: ['فرامل', 22, [8, 47], [5, [69.5, 65], [62.5, 64], [53, 65], [42, 65], [30.5, 65], [23, 64.5], [17.7, 62.5], [15.3, 60], [17, 59], [23, 59]]],
-  vent: ['فواحات', 6, [0, 26], [0, [50, 26], [50, 26], [48.5, 26.5], [45.5, 30], [40.5, 30], [38, 28.5], [36, 29.5], [31, 30]]],
-  holder: ['إكسسوارات', 21, [9, 47], [5, [71, 27.5], [69, 27.5], [64, 29], [58.5, 29], [53, 29], [47, 31], [39, 31], [31, 30.5], [29.5, 30], [29, 29]]],
-  body: ['فوانيس وبودي', 45, [15, 60], [15, [83.5, 40], [87, 40.5], [90, 40.5], [89, 41], [86, 40], [74, 40], [60, 39.5], [47.5, 41], [38, 41], [34, 40]]]
+  // تحت الكبوت
+  oil: ['زيت المحرك', 'زيوت', 8, [0, 37], [0, [50, 43], [44.5, 43], [36.7, 42], [31, 40.5], [24.5, 39.5], [24.5, 38.8], [23, 40], [20, 40], [17, 40]]],
+  filters: ['فلاتر', 'فلاتر', 8, [0, 22], [0, [57, 41.5], [54, 41], [47, 40.5], [39.5, 40.5], [36, 40], [28, 40.5]]],
+  plugs: ['بوجيهات وبطارية', 'كهرباء', 6, [0, 17], [0, [41, 40], [36, 40], [30, 41], [23, 42.5], [16, 43]], 'plugs,battery'],
+  // الوش
+  head: ['فوانيس أمامية', 'فوانيس وبودي', 13, [3, 37], [0, [66, 45.5], [63.5, 46], [54.5, 46], [42, 47], [31, 46.5], [20.5, 46.5], [14, 47.5], [11, 46.5], [10, 45]], 'head-led,head-pair,head-plus'],
+  bulbs: ['لمبات الكشافات', 'كهرباء', 4, [0, 13], [0, [34, 45.5], [30.5, 46], [23.5, 46.5], [17.5, 47.5]], 'osram-h7,osram-night'],
+  grille: ['شبكة أمامية', 'فوانيس وبودي', 6, [0, 20], [0, [50, 50], [44.5, 50.5], [35, 50.5], [24, 50.5], [15, 50.5]], 'grille'],
+  bumper: ['اكصدام أمامي', 'فوانيس وبودي', 12, [0, 33], [0, [63, 55], [59, 55], [51, 55.5], [42, 55.5], [29, 56], [18, 55], [12, 54], [9.5, 54]], 'bumper-front,bumper-gx'],
+  fluids: ['مياه رادياتير وزيت فتيس', 'سوائل', 6, [0, 18], [0, [50, 65.5], [45, 65.5], [35, 66], [24, 65.5], [16, 64.5]]],
+  // الزجاج والمقصورة
+  wipers: ['مساحات', 'إكسسوارات', 8, [0, 20], [0, [60, 34.5], [61, 34.5], [57, 35.3], [53, 35.5], [43, 36.5]], 'wipers'],
+  vent: ['فواحات', 'فواحات', 6, [0, 23], [0, [50, 23.5], [52, 23.5], [52, 24], [50.5, 25.5], [47, 27], [43, 28.5]]],
+  screen: ['شاشة أندرويد', 'شاشات', 8, [0, 20], [0, [50, 32], [49, 32.5], [48, 32.5], [43, 32], [37, 30.5]], 'screen-tesla,screen-9,fascia,screen-port'],
+  ambient: ['أمبينت لايت', 'شاشات', 25, [10, 47], [5, [69, 29], [67, 27], [63, 28], [59.5, 29], [54, 29.5], [48, 30], [42, 30], [33, 30], [30, 29.5], [30, 29]], 'ambient-18,ambient-app'],
+  holder: ['دواسات وإكسسوارات', 'إكسسوارات', 23, [12, 50], [10, [72, 28], [73, 28], [72, 28.5], [66, 29], [61, 29.5], [54, 29.5], [45.5, 28], [39.5, 27], [35.5, 25.5]]],
+  // الجنب
+  mirror: ['مرايات', 'فوانيس وبودي', 16, [0, 60], [0, [69, 33], [71, 33.5], [67.7, 35], [61.5, 35], [53, 34.5], [43, 35], [34.5, 36], [28, 36.5], [22.5, 35.5], [21, 35], [22.5, 34], [26, 33], [29, 32]], 'mirror,mirror-heat,mirror-elec'],
+  pads: ['فرامل', 'فرامل', 22, [8, 47], [5, [69.5, 65], [62.5, 64], [53, 65], [42, 65], [30.5, 65], [23, 64.5], [17.7, 62.5], [15.3, 60], [17, 59], [23, 59]]],
+  skirts: ['عتب جانبي', 'فوانيس وبودي', 25, [10, 50], [10, [70, 64.5], [67, 66.5], [62, 67.3], [54.5, 68], [48, 67.7], [43, 67.8], [35, 67.5], [31, 66], [29.5, 65]], 'skirts,sill'],
+  // الضهر
+  body: ['فوانيس خلفية', 'فوانيس وبودي', 45, [15, 60], [15, [83.5, 40], [87, 40.5], [90, 40.5], [89, 41], [86, 40], [74, 40], [60, 39.5], [47.5, 41], [38, 41], [34, 40]], 'tail'],
+  bumperRear: ['اكصدام خلفي', 'فوانيس وبودي', 48, [24, 60], [20, [87.5, 53], [88, 53], [88, 54], [85, 54.5], [79, 55], [70, 55], [61, 56], [53, 56], [50, 56]], 'bumper-rear,bumper-rear24'],
+  diffuser: ['دفيوزر', 'فوانيس وبودي', 50, [32, 60], [30, [91, 61], [87, 64], [83.5, 62.5], [74, 64], [62, 65], [52, 65.5], [50, 65]], 'diffuser,corners'],
+  fog: ['شبورة خلفية', 'فوانيس وبودي', 50, [40, 60], [35, [87, 64], [75, 63.5], [62, 64.5], [49.5, 64.5], [40, 64.5], [34.5, 64.5]], 'fog-rear']
 };
+const ROWS = ['oil', 'plugs', 'pads', 'vent', 'holder', 'body'];  // الأقسام اللي في الليستة جنب العربية
 const LAMPS = [                                          // الكشاف القريب، البعيد، الفانوس القريب، البعيد
-  [[0, 37], PARTS.plugs[3]],
-  [[0, 13], [0, [34, 45.5], [30.5, 46], [23.5, 46.5], [17.5, 47.5]]],
-  [[17, 60], PARTS.body[3]],
+  [[0, 37], PARTS.head[4]],
+  [[0, 13], PARTS.bulbs[4]],
+  [[17, 60], PARTS.body[4]],
   [[41, 60], [40, [88.5, 39.5], [83, 39.5], [77, 40.5], [71.5, 40.5], [66, 40]]]
 ];
 const wrap = k => ((k % TURN) + TURN) % TURN;
@@ -32,23 +53,24 @@ const seen = ([from, to], k) => { const m = half(k)[0]; return m >= from && m <=
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const stage = $('#stage'), partsList = $('#partsList');
 let openId = null, showPart = () => { };
-// كل قطعة بتفتح صفحة قسمها
-const partPage = id => pageOf(PARTS[id][0]);
-partsList.innerHTML = Object.keys(PARTS).map(id => {
-  const oil = id === 'oil', items = inCat(PARTS[id][0]), c = CATS.find(c => c.cat === PARTS[id][0]);
+// الليستة بتفتح القسم كله، والنقطة بتفتحه والقطعة بتاعتها في الأول
+const rowPage = id => pageOf(PARTS[id][1]);
+const dotPage = id => rowPage(id) + (PARTS[id][5] ? '&p=' + PARTS[id][5] : '');
+partsList.innerHTML = ROWS.map(id => {
+  const oil = id === 'oil', cat = PARTS[id][1], items = inCat(cat), c = CATS.find(c => c.cat === cat);
   const img = oil ? 'images/castrol-edge-5w30.webp' : items[0].img, sub = oil ? `${OILS.length} نوع من ${BRANDS.length} شركات` : c.text;
-  return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${img}" alt="" loading="lazy"><b>${c.title}</b><span>${sub}</span></button><a class="add" href="${partPage(id)}" aria-label="افتح صفحة ${c.title}">${icon('next')}</a></li>`;
+  return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${img}" alt="" loading="lazy"><b>${c.title}</b><span>${sub}</span></button><a class="add" href="${rowPage(id)}" aria-label="افتح صفحة ${c.title}">${icon('next')}</a></li>`;
 }).join('');
 function openPart(id) {
   openId = id;
-  $$('li', partsList).forEach(l => { const on = l.dataset.spot === id; l.classList.toggle('on', on); $('.part', l).setAttribute('aria-pressed', on); });
+  $$('li', partsList).forEach(l => { const on = !!id && PARTS[l.dataset.spot][1] === PARTS[id][1]; l.classList.toggle('on', on); $('.part', l).setAttribute('aria-pressed', on); });
   $$('.dot', stage).forEach(d => d.setAttribute('aria-pressed', d.dataset.spot === id));
 }
 // العربية تقرّب على القطعة، وبعدها تفتح صفحة القسم
 let trip = 0;
-const visit = id => { clearTimeout(trip); if (id) trip = setTimeout(() => location.href = partPage(id), calm ? 0 : 1100); };
+const visit = url => { clearTimeout(trip); if (url) trip = setTimeout(() => location.href = url, calm ? 0 : 1100); };
 addEventListener('pageshow', e => { if (e.persisted) { openPart(null); showPart(null); } });
-partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); visit(id); } };
+partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); visit(rowPage(id)); } };
 
 function startCar() {
   const car = $('#car'), cv = $('#orbit'), cx = cv.getContext('2d'), dots = $('#dots'), beams = $('#beams'), rail = $('#railDot');
@@ -67,8 +89,8 @@ function startCar() {
       cx.setTransform(flip ? -1 : 1, 0, 0, 1, flip ? w : 0, 0);
       cx.clearRect(0, 0, w, cv.height); cx.drawImage(img, 0, 0); // الفريمات شفافة، فلازم نمسح القديم
     }
-    const put = (el, range, path) => { const [x, y] = spotAt(path, pos); el.style.left = x + '%'; el.style.top = y + '%'; el.classList.toggle('away', !seen(range, pos)); };
-    for (const b of dots.children) put(b, ...PARTS[b.dataset.spot].slice(2));
+    const put = (el, range, path) => { const [x, y] = spotAt(path, pos); el.style.left = x + '%'; el.style.top = y + '%'; el.style.setProperty('--x', -x + '%'); el.classList.toggle('away', !seen(range, pos)); };
+    for (const b of dots.children) put(b, ...PARTS[b.dataset.spot].slice(3, 5));
     [...beams.children].forEach((b, i) => put(b, ...LAMPS[i]));
     rail.style.transform = `translateX(${(wrap(-pos) / TURN * 400).toFixed(1)}%)`;
   }
@@ -87,10 +109,10 @@ function startCar() {
   function zoom(id, at) {                                  // قرّب على القطعة
     car.classList.toggle('zoom', !!id); car.style.setProperty('--z', id ? 1.55 : 1);
     if (!id) return car.style.transform = '';
-    const [x, y] = spotAt(PARTS[id][3], at);
+    const [x, y] = spotAt(PARTS[id][4], at);
     car.style.transform = `translate(${((50 - x) * 1.05).toFixed(1)}%,${((50 - y) * 1.05).toFixed(1)}%) scale(1.55)`;
   }
-  showPart = id => { if (!id) return zoom(null); const at = Math.round(nearest(PARTS[id][1])); zoom(id, at); go(at); };
+  showPart = id => { if (!id) return zoom(null); const at = Math.round(nearest(PARTS[id][2])); zoom(id, at); go(at); };
   if (openId) showPart(openId);
 
   stage.addEventListener('pointerdown', e => {
@@ -141,7 +163,7 @@ function startCar() {
     }
   }
   $('#lights').onclick = e => { beep(); const on = !beams.classList.contains('on'); setLights(on); e.currentTarget.setAttribute('aria-pressed', on); };
-  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); visit(id); } };
+  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); visit(id && dotPage(id)); } };
 
   const dir = `images/orbit/${stage.clientWidth * Math.min(devicePixelRatio || 1, 2) > 1000 ? 'lg' : 'sm'}/`;
   const load = k => { const im = new Image(); im.src = dir + String(k).padStart(2, '0') + '.webp'; return im.decode().then(() => { frames[k] = im; if (!raf) render(); }, () => { }); };

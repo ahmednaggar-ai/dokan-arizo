@@ -1,4 +1,4 @@
-/* دكان الاريزو: صفحة القسم، category.html?c=brakes. الأقسام والمنتجات في CATS و PRODUCTS و MORE جوه shop.js */
+/* دكان الاريزو: صفحة القسم، category.html?c=brakes. و p=wipers,mats بيحط المنتجات دي الأول. الأقسام والمنتجات في CATS و PRODUCTS و MORE جوه shop.js */
 'use strict';
 
 const here = CATS.find(c => c.slug !== 'oils' && c.slug === new URLSearchParams(location.search).get('c'));
@@ -14,15 +14,17 @@ if (here) {
       <div class="bd"><h3>${p.name}</h3>${mark(p)}${extra}</div>
       <div class="buy"><strong${p.price ? '' : ' class="ask"'}>${priceOf(p)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
     </article>`;
-  const items = inCat(here.cat), grid = $('#grid');
+  const lead = (new URLSearchParams(location.search).get('p') || '').split(','), rank = p => lead.includes(p.id) ? lead.indexOf(p.id) : 99;
+  const items = [...inCat(here.cat)].sort((a, b) => rank(a) - rank(b)), grid = $('#grid');
   const draw = kind => { grid.innerHTML = items.filter(p => !kind || p.kind === kind).map((p, i) => card(p, i)).join(''); };
-  draw();
+  const asked = lead.includes(items[0].id) && items[0].kind || '';  // جاي من نقطة على العربية: افتح على نوعها
+  draw(asked);
 
   // فلتر بنوع القطعة، بيظهر لو القسم فيه أكتر من نوع
-  const kinds = [...new Set(items.map(p => p.kind).filter(Boolean))], chips = $('#kinds');
+  const kinds = [...new Set(inCat(here.cat).map(p => p.kind).filter(Boolean))], chips = $('#kinds');
   if (kinds.length > 1) {
     chips.hidden = false;
-    chips.innerHTML = ['الكل', ...kinds].map((k, i) => `<button type="button" aria-pressed="${!i}">${k}</button>`).join('');
+    chips.innerHTML = ['الكل', ...kinds].map((k, i) => `<button type="button" aria-pressed="${asked ? k === asked : !i}">${k}</button>`).join('');
     chips.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       $$('button', chips).forEach(x => x.setAttribute('aria-pressed', x === b));

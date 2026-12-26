@@ -111,17 +111,18 @@ footer .logo img{width:84px;height:84px}
 .dots{position:absolute;inset:0;z-index:5;transition:opacity .2s}
 .dot.away{opacity:0;visibility:hidden;pointer-events:none}
 .dots.off{opacity:0;pointer-events:none}
-.dot{position:absolute;scale:calc(1/var(--z,1));translate:-50% -50%;width:44px;height:44px;display:grid;place-items:center;transition:opacity .2s,visibility .2s;animation:pop .5s var(--out) backwards;animation-delay:calc(var(--n)*60ms)}
-.dot i{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 0 #ffffff80;animation:pulse 2.6s infinite;transition:background .2s,transform .3s var(--out)}
-.dot .i{width:16px;height:16px;stroke-width:2.5}
-.car.zoom .dot:not([aria-pressed=true]) span{opacity:0;pointer-events:none}
-.dot span{position:absolute;top:42px;left:50%;translate:-50%;padding:3px 13px;border-radius:8px;background:#0b0f14c9;border:1px solid #ffffff38;font-weight:700;font-size:15px;white-space:nowrap;transition:background .2s}
-.dot:is([data-spot=vent],[data-spot=holder]) span{top:38px}
-.dot:hover i{transform:scale(1.18)}
-.dot[aria-pressed=true] i{background:var(--amber);transform:rotate(45deg)}
-.dot[aria-pressed=true] span{background:var(--amber);color:var(--ink)}
+/* نقط صغيرة، والاسم بيظهر لما تقف عليها. --x بتزق الاسم لجوه لما النقطة تبقى على الطرف */
+.dot{position:absolute;scale:calc(1/var(--z,1));translate:-50% -50%;width:28px;height:28px;display:grid;place-items:center;transition:opacity .2s,visibility .2s;animation:pop .5s var(--out) backwards;animation-delay:calc(var(--n)*30ms)}
+.dot i{width:14px;height:14px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 3px #0b0f1473;transition:background .2s,transform .3s var(--out)}
+.dot .i{width:10px;height:10px;stroke-width:3.5}
+.dot span{position:absolute;bottom:calc(100% + 1px);left:50%;translate:var(--x,-50%);padding:3px 12px;border-radius:8px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(5px);transition:opacity .15s,transform .25s var(--out)}
+.dot:is(:hover,:focus-visible,[aria-pressed=true]){z-index:2}
+.dot:is(:hover,:focus-visible) i{transform:scale(1.35)}
+.dot:is(:hover,:focus-visible,[aria-pressed=true]) span{opacity:1;transform:none}
+.stage.drag .dot:not([aria-pressed=true]) span{opacity:0}
+.dot[aria-pressed=true] i{background:var(--amber);transform:scale(1.35) rotate(45deg)}
+.dot[aria-pressed=true] span{background:var(--amber)}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
-@keyframes pulse{70%,to{box-shadow:0 0 0 16px #fff0}}
 
 .spin{position:absolute;z-index:6;bottom:0;left:50%;translate:-50%;display:flex;align-items:center;gap:4px;padding:6px;border-radius:var(--r);background:#0b0f14b8;border:1px solid #ffffff38}
 .spin-mid{display:grid;gap:7px;justify-items:center;font-size:15px;font-weight:700;padding:0 6px}
@@ -342,8 +343,7 @@ footer .today{color:#fff;font-weight:700}
   .car,.car-word{width:112%;margin-top:-14%}.car-word span{font-size:8.7cqw}
   .lens{-webkit-mask:linear-gradient(transparent,#000 14% 84%,transparent);mask:linear-gradient(transparent,#000 14% 84%,transparent)}
   .spin{left:20px;right:20px;translate:none;justify-content:space-between}
-  .dot span{display:none;font-size:14px;padding:1px 10px;top:38px}
-  .dot[aria-pressed=true]{z-index:2}.dot[aria-pressed=true] span{display:block}
+  .dot{width:24px;height:24px}.dot i{width:12px;height:12px;box-shadow:0 0 0 2px #0b0f1473}.dot .i{width:8px;height:8px}.dot span{font-size:14px}
   .finder{grid-template-columns:1fr 1fr;padding:20px}
   .finder .btn{grid-column:1/-1}.finder label:nth-child(3){grid-column:1/-1}
   .cats{grid-template-columns:1fr 1fr;grid-auto-rows:190px;gap:12px}
