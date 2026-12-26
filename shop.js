@@ -1046,6 +1046,25 @@ const setYear = (y) => {
   } catch {}
 };
 
+/* ===== الحساب =====
+   الدخول نفسه في login.js. هنا إيميل اللي داخل بس، عشان الزرار اللي في الهيدر */
+let user = "";
+try {
+  user = localStorage.getItem("dokan-user") || "";
+} catch {}
+const drawUser = () => {
+  $("#userBtn span").textContent = user ? "حسابي" : "دخول";
+  $("#userBtn").classList.toggle("in", !!user);
+};
+const setUser = (mail) => {
+  user = mail;
+  try {
+    localStorage.setItem("dokan-user", mail);
+  } catch {}
+  drawUser();
+};
+drawUser();
+
 /* ===== السلة ===== */
 let cart = {},
   sent = null; // آخر طلب اتفتح في واتساب، عشان يقدر يرجّعه

@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=19" />
+    <link rel="stylesheet" href="style.css?v=20" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -21,6 +21,10 @@
         <circle cx="9" cy="20" r="1.4" />
         <circle cx="18" cy="20" r="1.4" />
         <path d="M2 3h3l2.6 12h11l2-8.500H6" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c.5-4.500 3.500-7 8-7s7.500 2.500 8 7" />
       </symbol>
       <symbol id="i-plus" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14" />
@@ -63,6 +67,9 @@
         <a href="index.html#ask">صوّر القطعة</a>
       </nav>
       <div class="tools">
+        <a class="icon-btn user-btn" id="userBtn" href="login.html"
+          ><svg class="i"><use href="#i-user" /></svg><span>دخول</span></a
+        >
         <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
           <svg class="i"><use href="#i-cart" /></svg
           ><span class="count" id="cartCount" hidden>0</span>
@@ -152,7 +159,7 @@
       </div>
     </aside>
 
-    <script src="shop.js?v=19"></script>
-    <script src="oils.js?v=19"></script>
+    <script src="shop.js?v=20"></script>
+    <script src="oils.js?v=20"></script>
   </body>
 </html>
