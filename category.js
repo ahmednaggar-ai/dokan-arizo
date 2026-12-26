@@ -1,0 +1,49 @@
+/* دكان الاريزو: صفحة القسم، category.html?c=brakes. الأقسام والمنتجات في CATS و PRODUCTS و MORE جوه shop.js */
+'use strict';
+
+const here = CATS.find(c => c.slug !== 'oils' && c.slug === new URLSearchParams(location.search).get('c'));
+if (here) {
+  document.title = here.title + ' | دكان الاريزو';
+  $('#catTitle').textContent = here.title; $('#catText').textContent = here.text;
+  drawCatNav(here.slug);
+
+  const mark = p => p.fits ? `<span class="fit">${icon('check')}لأريزو 5${p.fits === true ? '' : ' ' + p.fits}</span>` : p.note ? `<span class="note">${p.note}</span>` : '';
+  const card = (p, i, extra = '') => `
+    <article class="card enter" style="--n:${i}">
+      <div class="ph"><img src="${p.img}" alt="${p.name}"${i > 5 ? ' loading="lazy"' : ''}></div>
+      <div class="bd"><h3>${p.name}</h3>${mark(p)}${extra}</div>
+      <div class="buy"><strong${p.price ? '' : ' class="ask"'}>${priceOf(p)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
+    </article>`;
+  const items = inCat(here.cat), grid = $('#grid');
+  const draw = kind => { grid.innerHTML = items.filter(p => !kind || p.kind === kind).map((p, i) => card(p, i)).join(''); };
+  draw();
+
+  // فلتر بنوع القطعة، بيظهر لو القسم فيه أكتر من نوع
+  const kinds = [...new Set(items.map(p => p.kind).filter(Boolean))], chips = $('#kinds');
+  if (kinds.length > 1) {
+    chips.hidden = false;
+    chips.innerHTML = ['الكل', ...kinds].map((k, i) => `<button type="button" aria-pressed="${!i}">${k}</button>`).join('');
+    chips.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      $$('button', chips).forEach(x => x.setAttribute('aria-pressed', x === b));
+      draw(b === chips.firstElementChild ? '' : b.textContent);
+    };
+  }
+
+  // فواحة الزجاج: كارت واحد، والعميل يختار الريحة منه
+  if (here.slug === 'scents') {
+    const glass = s => find('scent:' + s.name);
+    grid.insertAdjacentHTML('beforeend', card({ ...glass(SCENTS[0]), name: 'فواحة زجاج' }, items.length,
+      `<div class="sizes" role="group" aria-label="اختار الريحة">${SCENTS.map(s => `<button type="button" data-scent="${s.name}">${s.name}</button>`).join('')}</div>`));
+    const box = grid.lastElementChild, buy = $('[data-add]', box);
+    const pick = name => {
+      const p = glass({ name });
+      $$('[data-scent]', box).forEach(b => b.setAttribute('aria-pressed', b.dataset.scent === name));
+      buy.dataset.add = p.id; buy.setAttribute('aria-label', `ضيف ${p.name} للسلة`);
+    };
+    $('.sizes', box).onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.scent); };
+    pick(SCENTS[0].name);
+  }
+  $('#catAsk').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`بسأل عن قسم ${here.title} لأريزو 5 موديل ${year}: `)}`;
+  drawCart();
+} else location.replace('index.html#cats'); // لينك ناقص أو قسم مش موجود

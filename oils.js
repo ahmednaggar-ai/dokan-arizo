@@ -93,4 +93,5 @@ addEventListener('hashchange', load);
 load();
 
 $('#oilAsk').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('عايز أعرف أنهي زيت يناسب أريزو 5 موديل ' + year + '. قراءة العداد: ')}`;
+drawCatNav('oils');
 drawCart();

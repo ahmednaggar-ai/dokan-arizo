@@ -11,12 +11,13 @@ const PARTS = {
   plugs: ['كهرباء', 13, [3, 37], [0, [66, 45.5], [63.5, 46], [54.5, 46], [42, 47], [31, 46.5], [20.5, 46.5], [14, 47.5], [11, 46.5], [10, 45]]],
   pads: ['فرامل', 22, [8, 47], [5, [69.5, 65], [62.5, 64], [53, 65], [42, 65], [30.5, 65], [23, 64.5], [17.7, 62.5], [15.3, 60], [17, 59], [23, 59]]],
   vent: ['فواحات', 6, [0, 26], [0, [50, 26], [50, 26], [48.5, 26.5], [45.5, 30], [40.5, 30], [38, 28.5], [36, 29.5], [31, 30]]],
-  holder: ['إكسسوارات', 21, [9, 47], [5, [71, 27.5], [69, 27.5], [64, 29], [58.5, 29], [53, 29], [47, 31], [39, 31], [31, 30.5], [29.5, 30], [29, 29]]]
+  holder: ['إكسسوارات', 21, [9, 47], [5, [71, 27.5], [69, 27.5], [64, 29], [58.5, 29], [53, 29], [47, 31], [39, 31], [31, 30.5], [29.5, 30], [29, 29]]],
+  body: ['فوانيس وبودي', 45, [15, 60], [15, [83.5, 40], [87, 40.5], [90, 40.5], [89, 41], [86, 40], [74, 40], [60, 39.5], [47.5, 41], [38, 41], [34, 40]]]
 };
 const LAMPS = [                                          // الكشاف القريب، البعيد، الفانوس القريب، البعيد
   [[0, 37], PARTS.plugs[3]],
   [[0, 13], [0, [34, 45.5], [30.5, 46], [23.5, 46.5], [17.5, 47.5]]],
-  [[17, 60], [15, [83.5, 40], [87, 40.5], [90, 40.5], [89, 41], [86, 40], [74, 40], [60, 39.5], [47.5, 41], [38, 41], [34, 40]]],
+  [[17, 60], PARTS.body[3]],
   [[41, 60], [40, [88.5, 39.5], [83, 39.5], [77, 40.5], [71.5, 40.5], [66, 40]]]
 ];
 const wrap = k => ((k % TURN) + TURN) % TURN;
@@ -31,16 +32,21 @@ const seen = ([from, to], k) => { const m = half(k)[0]; return m >= from && m <=
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const stage = $('#stage'), partsList = $('#partsList');
 let openId = null, showPart = () => { };
-const OILS_PAGE = 'oils.html';
-partsList.innerHTML = Object.keys(PARTS).map(id => { if (id === 'oil') return `<li data-spot="oil"><button class="part" aria-pressed="false"><img src="images/castrol-edge-5w30.webp" alt=""><b>زيوت المحرك</b><span>${OILS.length} نوع من ${BRANDS.length} شركات</span></button><a class="add" href="${OILS_PAGE}" aria-label="شوف كل الزيوت">${icon('next')}</a></li>`; const p = PRODUCTS.find(q => q.id === id); return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${p.img}" alt="" loading="lazy"><b>${p.name}</b><span>${money(p.price)}</span></button><button class="add" data-add="${id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`; }).join('');
+// كل قطعة بتفتح صفحة قسمها
+const partPage = id => pageOf(PARTS[id][0]);
+partsList.innerHTML = Object.keys(PARTS).map(id => {
+  const oil = id === 'oil', items = inCat(PARTS[id][0]), c = CATS.find(c => c.cat === PARTS[id][0]);
+  const img = oil ? 'images/castrol-edge-5w30.webp' : items[0].img, sub = oil ? `${OILS.length} نوع من ${BRANDS.length} شركات` : c.text;
+  return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${img}" alt="" loading="lazy"><b>${c.title}</b><span>${sub}</span></button><a class="add" href="${partPage(id)}" aria-label="افتح صفحة ${c.title}">${icon('next')}</a></li>`;
+}).join('');
 function openPart(id) {
   openId = id;
   $$('li', partsList).forEach(l => { const on = l.dataset.spot === id; l.classList.toggle('on', on); $('.part', l).setAttribute('aria-pressed', on); });
   $$('.dot', stage).forEach(d => d.setAttribute('aria-pressed', d.dataset.spot === id));
 }
-// الزيوت: العربية تقرّب على الكبوت، وبعدها تفتح صفحة الزيوت
+// العربية تقرّب على القطعة، وبعدها تفتح صفحة القسم
 let trip = 0;
-const visit = id => { clearTimeout(trip); if (id === 'oil') trip = setTimeout(() => location.href = OILS_PAGE, calm ? 0 : 1100); };
+const visit = id => { clearTimeout(trip); if (id) trip = setTimeout(() => location.href = partPage(id), calm ? 0 : 1100); };
 addEventListener('pageshow', e => { if (e.persisted) { openPart(null); showPart(null); } });
 partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); visit(id); } };
 
@@ -167,58 +173,50 @@ function drawGrid() {
     <article class="card enter" style="--n:${i}">
       <div class="ph"><img src="${p.img}" alt="${p.name}"></div>
       <div class="bd"><h3>${p.name}</h3><span class="fit">${icon('check')}أريزو 5 موديل ${year}</span></div>
-      <div class="buy"><strong>${money(p.price)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
+      <div class="buy"><strong${p.price ? '' : ' class="ask"'}>${priceOf(p)}</strong><button data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></div>
     </article>`).join('');
 }
 const pickCat = c => { cat = c; drawGrid(); };
-chips.onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.c === 'زيوت' ? location.href = OILS_PAGE : pickCat(b.dataset.c); };
-$$('.tile[data-cat]').forEach(t => t.onclick = () => { pickCat(t.dataset.cat); $('#products').scrollIntoView(); });
-$('#finder').onsubmit = e => { e.preventDefault(); setYear($('#fYear').value); pickCat('الكل'); $('#products').scrollIntoView(); };
+chips.onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.c === 'زيوت' ? location.href = pageOf('زيوت') : pickCat(b.dataset.c); };
+$('#finder').onsubmit = e => { e.preventDefault(); setYear($('#fYear').value); $('#askYear').value = year; askLink(); pickCat('الكل'); $('#products').scrollIntoView(); };
 
-/* ===== العداد ===== */
-const range = $('#kmRange'), digits = $('#digits');
-digits.innerHTML = Array.from({ length: 5 }, () => `<div><i>${[...'0123456789'].map(n => `<s>${n}</s>`).join('')}</i></div>`).join('');
-const reels = $$('i', digits);
-function setKm(v) {
-  String(v).padStart(5, '0').split('').forEach((n, i) => reels[i].style.transform = `translateY(${-n * 10}%)`);
-  range.style.setProperty('--fill', (v - range.min) / (range.max - range.min) * 100 + '%');
-  range.setAttribute('aria-valuetext', v.toLocaleString('en-US') + ' كيلومتر');
-  $('#due').innerHTML = SERVICE.map(s => {
-    const past = v % s.every, left = s.every - past;
-    const now = left <= 1000 || (v >= s.every && past <= 1000);
-    return `<li class="${now ? 'now' : ''}"><b>${s.name}</b>${now ? 'ميعاده جه' : 'فاضل ' + left.toLocaleString('en-US') + ' كم'}</li>`;
-  }).join('');
+/* ===== عربيتك بتشتكي من إيه؟ ===== */
+const faults = $('#faults'), fix = $('#fix');
+faults.innerHTML = FAULTS.map(f => `<button type="button">${f.name}</button>`).join('');
+function showFault(i) {
+  const f = FAULTS[i], items = f.items.map(find), page = CATS.find(c => c.cat === items[0].cat);
+  $$('button', faults).forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  fix.innerHTML = `<div class="fix-in"><h3>${f.name}</h3><p>${f.cause}</p>${f.stop ? `<p class="stop">${f.stop}</p>` : ''}
+    <ul>${items.map(p => `<li><img src="${p.img}" alt=""><div><b>${p.name}</b><span>${priceOf(p)}</span></div><button class="add" data-add="${p.id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`).join('')}</ul>
+    <a href="${pageOf(page.cat)}">كل منتجات ${page.title}${icon('next')}</a></div>`;
 }
-let kmTouched = false;
-range.oninput = () => { kmTouched = true; setKm(+range.value); };
+faults.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  showFault([...faults.children].indexOf(b));
+  // على الموبايل النتيجة تحت الأزرار: وريهاله لو مش باينة
+  if (fix.getBoundingClientRect().top > innerHeight * .7) fix.scrollIntoView({ block: 'center' });
+};
 
-/* ===== الفواحات ===== */
-const scents = $('#scents'); let scent = SCENTS[0];
-scents.innerHTML = SCENTS.map((s, i) => `<button data-i="${i}" style="--c:${s.c}">${s.name}<small>${s.hint}</small></button>`).join('');
-function setScent(i) {
-  scent = SCENTS[i]; $('#scentText').textContent = scent.text; $('#tint').style.setProperty('--tint', scent.c);
-  $$('button', scents).forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+/* ===== صوّر القطعة ===== */
+const SHOTS = [['air', 'فلتر هواء'], ['mirror', 'مراية جنب'], ['oilf', 'فلتر زيت'], ['tail', 'فانوس خلفي'], ['pads', 'تيل فرامل']];
+const finder = $('#shot'); let shot = 0, shotTimer = 0;
+finder.insertAdjacentHTML('afterbegin', SHOTS.map(([id]) => `<img src="${find(id).img}" alt="" loading="lazy">`).join(''));
+function showShot(n) {
+  shot = n; const tag = $('b', finder);
+  $$('img', finder).forEach((im, i) => im.classList.toggle('on', i === n));
+  finder.classList.remove('found'); tag.textContent = 'إيه دي؟';
+  clearTimeout(shotTimer);
+  shotTimer = setTimeout(() => {
+    finder.classList.add('found'); tag.textContent = SHOTS[n][1];
+    if (!calm) shotTimer = setTimeout(() => showShot((n + 1) % SHOTS.length), 2000);
+  }, calm ? 0 : 1300);
 }
-scents.onclick = e => { const b = e.target.closest('button'); if (b) setScent(+b.dataset.i); };
-$('#scentAdd').onclick = () => add('scent:' + scent.name);
-
-// بخار خفيف طالع من الفواحة
-const cv = $('#mist'), cx = cv.getContext('2d'); let puffs = [], mistOn = false, mistRaf = 0;
-function mist() {
-  if (!mistOn) { mistRaf = 0; return; }
-  const w = cv.clientWidth / 2, h = cv.clientHeight / 2;
-  if (cv.width !== Math.round(w) || cv.height !== Math.round(h)) { cv.width = w; cv.height = h; }
-  cx.clearRect(0, 0, w, h);
-  if (puffs.length < 34 && Math.random() < .3) puffs.push({ x: w * (.44 + Math.random() * .16), y: h * .72, r: 8 + Math.random() * 14, t: 0, s: Math.random() * 6.28, c: scent.c });
-  puffs = puffs.filter(p => (p.t += .006) < 1);
-  for (const p of puffs) {
-    const x = p.x + Math.sin(p.t * 5 + p.s) * w * .05, y = p.y - p.t * h * .75, r = p.r + p.t * 60;
-    const g = cx.createRadialGradient(x, y, 0, x, y, r), a = Math.round(Math.sin(p.t * Math.PI) * 60).toString(16).padStart(2, '0');
-    g.addColorStop(0, p.c + a); g.addColorStop(1, p.c + '00');
-    cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  mistRaf = requestAnimationFrame(mist);
-}
+showShot(0); clearTimeout(shotTimer);
+new IntersectionObserver(es => { if (es.at(-1).isIntersecting) showShot(shot); else clearTimeout(shotTimer); }, { threshold: .2 }).observe(finder);
+const askLink = () => { $('#askSend').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`عايز أعرف القطعة دي وسعرها. عربيتي أريزو 5 موديل ${year}${$('#askWhat').value.trim() ? '، والقطعة من: ' + $('#askWhat').value.trim() : ''}. الصورة مع الرسالة.`)}`; };
+$('#askYear').innerHTML = $('#fYear').innerHTML; $('#askYear').value = year;
+$('#askYear').onchange = e => { setYear(e.target.value); $('#fYear').value = year; askLink(); drawGrid(); };
+$('#askWhat').oninput = askLink;
 
 /* ===== السكرول ===== */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
@@ -245,13 +243,6 @@ function onScroll() {
 }
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', onScroll);
-
-// العداد بيلف لوحده أول ما يظهر
-new IntersectionObserver((es, o) => { const e = es.at(-1);
-  if (!e.isIntersecting) return; o.disconnect();
-  if (!kmTouched) setKm(+range.value);
-}, { threshold: .35 }).observe($('.odo'));
-if (!calm) new IntersectionObserver(es => { const e = es.at(-1); mistOn = e.isIntersecting; if (mistOn && !mistRaf) mist(); }).observe($('#scent'));
 
 let filmDone = () => true;                               // الأنيميشن وصل لآخر فريم؟
 
@@ -425,4 +416,4 @@ if (!calm) {
 }
 
 /* ===== تشغيل ===== */
-drawGrid(); drawCart(); setScent(0); setKm(calm ? 20000 : 1000); onScroll();
+drawGrid(); drawCart(); showFault(0); askLink(); onScroll();

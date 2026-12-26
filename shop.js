@@ -1,22 +1,104 @@
-/* دكان الاريزو: المنتجات والأسعار والهيدر والسلة. مشترك بين index.html و oils.html */
+/* دكان الاريزو: المنتجات والأسعار والهيدر والسلة. مشترك بين index.html و oils.html و category.html */
 'use strict';
 
 /* ===== إعدادات تعدلها ===== */
 // رقم واتساب المحل بالصيغة الدولية من غير + (مثال: 2010xxxxxxxx).
 // لو سبته فاضي، واتساب هيفتح ويخلي العميل يختار يبعت لمين.
-const WHATSAPP = '';
+const WHATSAPP = '201558802448';
 
-// الأسعار تجريبية
-const PRODUCTS = [
-  { id: 'oil', cat: 'زيوت', name: 'زيت محرك 5W-30 تخليقي 4 لتر', price: 1450, img: 'images/p-oil.webp' },
-  { id: 'pads', cat: 'فرامل', name: 'طقم تيل فرامل أمامي', price: 980, img: 'images/p-brakes.webp' },
-  { id: 'air', cat: 'فلاتر', name: 'فلتر هواء أريزو 5، رقم J42-1109111', price: 260, img: 'images/p-arrizo-air-filter.webp' },
-  { id: 'plugs', cat: 'كهرباء', name: 'طقم بوجيهات 4 قطع', price: 720, img: 'images/p-plugs.webp' },
-  { id: 'oilf', cat: 'فلاتر', name: 'فلتر زيت أريزو 5، رقم 480-1012010', price: 190, img: 'images/p-arrizo-oil-filter.webp' },
-  { id: 'vent', cat: 'فواحات', name: 'فواحة فتحة التكييف', price: 120, img: 'images/p-vent.webp' },
-  { id: 'mats', cat: 'إكسسوارات', name: 'طقم دواسات', price: 1100, img: 'images/p-mats.webp' },
-  { id: 'holder', cat: 'إكسسوارات', name: 'حامل موبايل للتابلوه', price: 230, img: 'images/p-holder.webp' }
+// بيانات المحل اللي في الفوتر. المواعيد بنظام 24 ساعة: [من، لحد]، و null يعني مقفول
+const SHOP = {
+  phone: '01558802448',
+  address: 'جسر السويس، بركة النصر، السلام أول، القاهرة 4642132',
+  map: 'https://www.google.com/maps/place/%D8%AF%D9%83%D8%A7%D9%86+%D8%A7%D9%84%D8%A7%D8%B1%D9%8A%D8%B2%D9%88/data=!4m2!3m1!1s0x1457f9588141ef8d:0x20482a12593a927',
+  hours: [
+    ['السبت', [13, 24]], ['الأحد', null], ['الاتنين', [13, 24]], ['التلات', [13, 24]],
+    ['الأربع', [13, 24]], ['الخميس', [13, 24]], ['الجمعة', [13, 24]]
+  ]
+};
+
+// أقسام المحل، وكل قسم ليه صفحة. الترتيب هنا هو ترتيب الروابط فوق في صفحات الأقسام
+const CATS = [
+  { slug: 'oils', cat: 'زيوت', title: 'زيوت المحرك' },
+  { slug: 'fluids', cat: 'سوائل', title: 'فتيس ورادياتير', text: 'زيت فتيس أوتوماتيك ومانيوال، ومياه رادياتير جاهزة.' },
+  { slug: 'body', cat: 'فوانيس وبودي', title: 'فوانيس وبودي', text: 'فوانيس ومرايات واكصدامات ودفيوزر وعتب.' },
+  { slug: 'screens', cat: 'شاشات', title: 'شاشات وإضاءة', text: 'شاشات أندرويد وأمبينت لايت للمقصورة.' },
+  { slug: 'electric', cat: 'كهرباء', title: 'كهرباء', text: 'بوجيهات ولمبات وبطاريات.' },
+  { slug: 'brakes', cat: 'فرامل', title: 'فرامل', text: 'تيل وطنابير وزيت فرامل.' },
+  { slug: 'filters', cat: 'فلاتر', title: 'فلاتر', text: 'فلتر الزيت والهواء والتكييف.' },
+  { slug: 'scents', cat: 'فواحات', title: 'فواحات', text: 'فواحات تكييف وتعليق وجيل وزجاج.' },
+  { slug: 'accessories', cat: 'إكسسوارات', title: 'إكسسوارات', text: 'دواسات وشواحن ومساحات وحاجات المقصورة.' }
 ];
+const pageOf = cat => { const c = CATS.find(c => c.cat === cat); return c.slug === 'oils' ? 'oils.html' : 'category.html?c=' + c.slug; };
+
+// "الأكتر طلباً" في الصفحة الرئيسية، وكل منتج منهم بيظهر برضه في صفحة قسمه.
+// الأسعار تجريبية. price: 0 معناها "السعر على واتساب". fits: القطعة معمولة لأريزو 5 (ممكن تكتب الموديلات).
+// note: ملحوظة بتظهر في صفحة القسم. kind: نوع القطعة، وبيعمل فلتر فوق المنتجات
+const PRODUCTS = [
+  { id: 'pads', cat: 'فرامل', name: 'طقم تيل فرامل أمامي، رقم \u2066J60-6GN3501080\u2069', price: 980, fits: true, img: 'images/p-real-pads.webp' },
+  { id: 'disc', cat: 'فرامل', name: 'طنبور فرامل أمامي (ديسك)', price: 0, note: 'هنأكد المقاس على موديلك', img: 'images/p-real-disc.webp' },
+  { id: 'air', cat: 'فلاتر', name: 'فلتر هواء أريزو 5، رقم \u2066J42-1109111\u2069', price: 260, fits: true, img: 'images/p-arrizo-air-filter.webp' },
+  { id: 'plugs', cat: 'كهرباء', name: 'طقم بوجيهات 4 قطع، رقم \u2066E4G16-3707110\u2069', price: 720, fits: true, img: 'images/p-real-plugs.webp' },
+  { id: 'oilf', cat: 'فلاتر', name: 'فلتر زيت أريزو 5، رقم \u2066480-1012010\u2069', price: 190, fits: true, img: 'images/p-arrizo-oil-filter.webp' },
+  { id: 'vent', cat: 'فواحات', name: 'فواحة تكييف \u2066Areon Vent 7\u2069', price: 120, img: 'images/p-real-areon.webp' },
+  { id: 'mats', cat: 'إكسسوارات', name: 'طقم دواسات أريزو 5 مجسمة', price: 1100, fits: true, img: 'images/p-real-mats.webp' },
+  { id: 'holder', cat: 'إكسسوارات', name: 'حامل موبايل \u2066Joyroom JR-OK3\u2069', price: 299, img: 'images/p-real-holder.webp' }
+];
+// باقي منتجات الأقسام: بتظهر في صفحة القسم بس. الأسعار استرشادية من أمازون مصر (ديسمبر 2026)
+const MORE = [
+  { id: 'mannol-cvt', cat: 'سوائل', name: 'زيت فتيس مانول \u2066CVT Variator\u2069، 1 لتر', price: 889, note: 'أوتوماتيك CVT، هنأكد النوع على موديلك' },
+  { id: 'profi-cvt', cat: 'سوائل', name: 'زيت فتيس \u2066PROFI-CAR CVT\u2069، 1 لتر', price: 770, note: 'أوتوماتيك CVT، هنأكد النوع على موديلك' },
+  { id: 'bendix-cvt', cat: 'سوائل', name: 'زيت فتيس بندكس \u2066Gold CVT Multi\u2069، 1 لتر', price: 375, note: 'أوتوماتيك CVT، هنأكد النوع على موديلك' },
+  { id: 'mannol-gl4', cat: 'سوائل', name: 'زيت فتيس مانول \u2066FWD 75W-85 GL-4\u2069، 1 لتر', price: 590, note: 'مانيوال، هنأكد النوع على موديلك' },
+  { id: 'kraftmax-gl4', cat: 'سوائل', name: 'زيت فتيس \u2066KraftMax 75W-90 GL-4\u2069، 1 لتر', price: 290, note: 'مانيوال، هنأكد النوع على موديلك' },
+  { id: 'total-coolant', cat: 'سوائل', name: 'مياه رادياتير توتال \u2066Coolelf Auto Supra\u2069، 4 لتر', price: 649, note: 'جاهزة من غير تخفيف' },
+  { id: 'shell-coolant', cat: 'سوائل', name: 'مياه رادياتير شل \u2066Coolant Essential\u2069، 4 لتر', price: 598, note: 'جاهزة من غير تخفيف' },
+  { id: 'mannol-coolant', cat: 'سوائل', name: 'مياه رادياتير مانول \u2066G12+\u2069، 5 لتر', price: 651, note: 'جاهزة من غير تخفيف' },
+  { id: 'liqui-coolant', cat: 'سوائل', name: 'مياه رادياتير ليكوي مولي \u2066RAF 12+\u2069، 1 لتر', price: 375, note: 'جاهزة من غير تخفيف' },
+  { id: 'bosch-dot4', cat: 'فرامل', name: 'زيت فرامل بوش \u2066DOT 4 HP\u2069، نص لتر', price: 381 },
+  { id: 'ate-dot4', cat: 'فرامل', name: 'زيت فرامل \u2066ATE SL DOT 4\u2069، نص لتر', price: 370 },
+  { id: 'mannol-dot4', cat: 'فرامل', name: 'زيت فرامل مانول \u2066DOT 4\u2069، نص لتر', price: 308 },
+  { id: 'liqui-dot4', cat: 'فرامل', name: 'زيت فرامل ليكوي مولي \u2066DOT 4\u2069، 250 مل', price: 375 },
+  { id: 'osram-h7', cat: 'كهرباء', name: 'لمبة كشاف أوسرام \u2066H7 55W\u2069', price: 266, note: 'راجع مقاس لمبة عربيتك' },
+  { id: 'osram-night', cat: 'كهرباء', name: 'لمبتين أوسرام \u2066Night Breaker Laser H7\u2069', price: 1861, note: 'راجع مقاس لمبة عربيتك' },
+  { id: 'battery', cat: 'كهرباء', name: 'بطارية فولتير \u2066AGM 60Ah\u2069', price: 7072, note: 'راجع مقاس البطارية القديمة' },
+  { id: 'cabin', cat: 'فلاتر', name: 'فلتر تكييف أريزو 5، رقم \u2066J60-8107910\u2069', price: 0, fits: true },
+  { id: 'trees-black', cat: 'فواحات', name: 'معطر تعليق \u2066Little Trees Black Ice\u2069', price: 125 },
+  { id: 'trees-vanilla', cat: 'فواحات', name: 'معطر تعليق \u2066Little Trees Vanillaroma\u2069', price: 115 },
+  { id: 'trees-vent', cat: 'فواحات', name: 'فواحة تكييف \u2066Little Trees New Car\u2069، 4 قطع', price: 257 },
+  { id: 'trees-can', cat: 'فواحات', name: 'علبة معطرة \u2066Little Trees Black Ice\u2069', price: 275 },
+  { id: 'areon-ken', cat: 'فواحات', name: 'علبة معطرة \u2066Areon Ken Black Crystal\u2069', price: 250 },
+  { id: 'areon-gum', cat: 'فواحات', name: 'جيل معطر \u2066Areon Bubble Gum\u2069', price: 352 },
+  { id: 'areon-passion', cat: 'فواحات', name: 'جيل معطر \u2066Areon Passion\u2069', price: 355 },
+  { id: 'anker', cat: 'إكسسوارات', name: 'شاحن سيارة أنكر \u206630W\u2069 بمخرجين', price: 405 },
+  { id: 'baseus', cat: 'إكسسوارات', name: 'شاحن سيارة بيسوس \u206640W\u2069 بمخرجين', price: 840 },
+  { id: 'shade', cat: 'إكسسوارات', name: 'شمسية للزجاج الأمامي بتتطبق', price: 124 },
+  { id: 'steering', cat: 'إكسسوارات', name: 'كسوة دركسيون شكل كربون، مقاس 15 بوصة', price: 305 },
+  { id: 'wipers', cat: 'إكسسوارات', name: 'طقم مساحات بوش \u2066Aerotwin\u2069، 26 و 20 بوصة', price: 1256, note: 'راجع مقاس مساحات عربيتك' },
+  { id: 'head-led', cat: 'فوانيس وبودي', kind: 'فوانيس', name: 'فانوس أمامي ليد', price: 0, fits: 'موديل 2016 لـ 2019' },
+  { id: 'head-pair', cat: 'فوانيس وبودي', kind: 'فوانيس', name: 'طقم فوانيس أمامية يمين وشمال', price: 0, fits: 'موديل 2016 لـ 2019' },
+  { id: 'head-plus', cat: 'فوانيس وبودي', kind: 'فوانيس', name: 'فانوس أمامي أريزو 5 \u2066Plus\u2069', price: 0, fits: '\u2066Plus\u2069 موديل 2019' },
+  { id: 'tail', cat: 'فوانيس وبودي', kind: 'فوانيس', name: 'فانوس خلفي', price: 0, fits: 'موديل 2016' },
+  { id: 'fog-rear', cat: 'فوانيس وبودي', kind: 'فوانيس', name: 'فانوس شبورة خلفي', price: 0, fits: true },
+  { id: 'mirror', cat: 'فوانيس وبودي', kind: 'مرايات', name: 'مراية جنب بإشارة', price: 0, fits: true },
+  { id: 'mirror-heat', cat: 'فوانيس وبودي', kind: 'مرايات', name: 'مراية جنب بتسخين', price: 0, fits: true },
+  { id: 'mirror-elec', cat: 'فوانيس وبودي', kind: 'مرايات', name: 'مراية جنب كهربا', price: 0, fits: true },
+  { id: 'bumper-front', cat: 'فوانيس وبودي', kind: 'اكصدامات', name: 'اكصدام أمامي بالشبكة', price: 0, fits: 'موديل 2016 لـ 2019' },
+  { id: 'bumper-gx', cat: 'فوانيس وبودي', kind: 'اكصدامات', name: 'اكصدام أمامي أريزو \u2066GX\u2069', price: 0, note: 'لفئة GX، هنأكد على موديلك' },
+  { id: 'bumper-rear', cat: 'فوانيس وبودي', kind: 'اكصدامات', name: 'اكصدام خلفي', price: 0, fits: 'موديل 2016 لـ 2019' },
+  { id: 'bumper-rear24', cat: 'فوانيس وبودي', kind: 'اكصدامات', name: 'اكصدام خلفي مدهون بالدفيوزر', price: 0, fits: 'موديل 2024' },
+  { id: 'grille', cat: 'فوانيس وبودي', kind: 'اكصدامات', name: 'شبكة أمامية كروم', price: 0, fits: true },
+  { id: 'diffuser', cat: 'فوانيس وبودي', kind: 'دفيوزر وعتب', name: 'دفيوزر خلفي بشكل 4 شكمانات', price: 0, note: 'مقاس عام، هنأكد التركيب على موديلك' },
+  { id: 'corners', cat: 'فوانيس وبودي', kind: 'دفيوزر وعتب', name: 'زوايا للاكصدام الخلفي، قطعتين', price: 0, note: 'مقاس عام' },
+  { id: 'skirts', cat: 'فوانيس وبودي', kind: 'دفيوزر وعتب', name: 'طقم عتب جانبي كربون', price: 0, note: 'الصورة للشكل، والمقاس يتأكد على موديلك' },
+  { id: 'sill', cat: 'فوانيس وبودي', kind: 'دفيوزر وعتب', name: 'شريط حماية لعتبة الباب شكل كربون', price: 0, note: 'بيتقص على المقاس' },
+  { id: 'screen-tesla', cat: 'شاشات', name: 'شاشة أندرويد طولية بفتحات التكييف', price: 0, fits: 'موديل 2016 لـ 2018' },
+  { id: 'screen-9', cat: 'شاشات', name: 'شاشة أندرويد 9 بوصة', price: 0, note: 'محتاجة فريم على مقاس عربيتك' },
+  { id: 'fascia', cat: 'شاشات', name: 'فريم شاشة أندرويد للتابلوه', price: 0, fits: true },
+  { id: 'screen-port', cat: 'شاشات', name: 'شاشة متنقلة 11.4 بوصة \u2066CarPlay\u2069 و \u2066Android Auto\u2069', price: 0, note: 'بتتحط على التابلوه من غير فك' },
+  { id: 'ambient-18', cat: 'شاشات', name: 'طقم أمبينت لايت: شرايط وحلقات سماعات وإضاءة أرضية', price: 0, note: 'مقاس عام' },
+  { id: 'ambient-app', cat: 'شاشات', name: 'طقم أمبينت لايت بتحكم من الموبايل', price: 0, note: 'مقاس عام' }
+].map(p => ({ ...p, img: `images/p-real-${p.id}.webp` }));
 // طقم الزيت: راجع سعر اللتر وعدد اللترات وسعر الطقم
 const KIT = { liters: 4, liter: 675, price: 3040 };
 const EXTRA = [
@@ -76,19 +158,29 @@ const oilItem = (o, l) => {
   return { id: l === 4 ? o.id : `${o.id}@${l}`, size: l, price: o.sizes[l], cat: 'زيوت', img: own || o.img, photo: own ? 1 : o.photo, name: `زيت ${BRANDS.find(b => b.id === o.brand).name} \u2066${o.line} ${o.grade}\u2069 عبوة ${l} لتر` };
 };
 const OIL_ITEMS = OILS.flatMap(o => Object.keys(o.sizes).map(l => oilItem(o, +l)));
+// الزيت اللي بيظهر أول واحد في منتجات الصفحة الرئيسية، بنفس اسمه وسعره في صفحة الزيوت
+PRODUCTS.unshift({ ...OIL_ITEMS.find(p => p.id === 'edge-5w30'), img: 'images/p-real-castrol.webp' });
 const SCENTS = [
   { name: 'عود', hint: 'خشبي ودافي', text: 'ريحة خشبية تقيلة بتفضل في المقصورة، ومناسبة للشتا والمشاوير الطويلة.', c: '#C9772B' },
   { name: 'فانيليا', hint: 'حلو وهادي', text: 'ريحة حلوة وهادية من غير ما تبقى تقيلة في الزحمة.', c: '#E8C98A' },
   { name: 'ليمون', hint: 'منعش وخفيف', text: 'ريحة منعشة بتفوّق الصبح وبتغطي على ريحة الأكل والسجاير.', c: '#B9C832' },
   { name: 'قهوة', hint: 'قوي ومحمّص', text: 'ريحة بن محمّص لأصحاب المشاوير بدري.', c: '#7A4A2B' }
 ];
-// مواعيد الصيانة بالكيلومتر: راجعها على كتيب العربية
-const SERVICE = [
-  { name: 'زيت المحرك وفلتر الزيت', every: 10000 },
-  { name: 'فلتر الهواء والتكييف', every: 20000 },
-  { name: 'البوجيهات', every: 40000 },
-  { name: 'زيت الفتيس ومياه الرادياتير', every: 60000 }
+// "عربيتك بتشتكي من إيه؟": كل شكوى وسببها المحتمل والقطع اللي بتحلها (أرقام منتجات من فوق).
+// stop: تحذير بيظهر لو المشكلة فيها خطر. راجع الكلام ده مع الميكانيكي بتاعك
+const FAULTS = [
+  { name: 'صفارة مع الفرامل', cause: 'غالباً تيل الفرامل قرب يخلص. غيّره قبل ما ياكل في الطنبور.', items: ['pads', 'disc'] },
+  { name: 'دواسة الفرامل بتغوّط', cause: 'ممكن زيت الفرامل ناقص أو قديم، أو فيه تهريب.', stop: 'متسوقش العربية قبل ما الفرامل تتكشف.', items: ['bosch-dot4', 'ate-dot4', 'mannol-dot4'] },
+  { name: 'الحرارة بتعلى', cause: 'ممكن مياه الرادياتير ناقصة أو فيه تهريب.', stop: 'اقف واطفي الموتور، ومتفتحش غطا الرادياتير وهو سخن.', items: ['total-coolant', 'shell-coolant', 'mannol-coolant'] },
+  { name: 'التكييف ضعيف', cause: 'ابدأ بفلتر التكييف، لأنه لما بيتسد الهوا بيقل. لو متحسنش يبقى التكييف محتاج كشف.', items: ['cabin'] },
+  { name: 'الموتور بيرعش', cause: 'ممكن البوجيهات خلصت أو فلتر الهوا مسدود.', items: ['plugs', 'air'] },
+  { name: 'بتدور بالعافية', cause: 'غالباً البطارية ضعفت. ولو البطارية سليمة، راجع البوجيهات.', items: ['battery', 'plugs'] },
+  { name: 'النقلات بتنتش', cause: 'ممكن زيت الفتيس ناقص أو قديم. ابعتلنا موديلك عشان نأكد النوع.', items: ['mannol-cvt', 'mannol-gl4'] },
+  { name: 'النور ضعيف بالليل', cause: 'ممكن اللمبة ضعفت أو الفانوس نفسه اصفرّ.', items: ['osram-h7', 'osram-night', 'head-led'] }
 ];
+
+// منتجات قسم: الأكتر طلباً الأول وبعده الباقي
+const inCat = cat => [...PRODUCTS, ...MORE].filter(p => p.cat === cat);
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -104,8 +196,41 @@ const setMenu = on => { nav.classList.toggle('open', on); top_.classList.toggle(
 menuBtn.onclick = () => setMenu(!nav.classList.contains('open'));
 nav.onclick = e => { if (e.target.closest('a')) setMenu(false); };
 
+/* ===== روابط الأقسام فوق في صفحات الأقسام ===== */
+const drawCatNav = now => {
+  $('#catNav').innerHTML = CATS.map(c => `<a href="${pageOf(c.cat)}"${c.slug === now ? ' aria-current="page"' : ''}>${c.title}</a>`).join('');
+  $('#catNav [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); // على الموبايل الشريط بيتسحب
+};
+
+/* ===== الفوتر ===== */
+{
+  const at = $('#film') ? '' : 'index.html';
+  const clock = h => h === 24 || h === 0 ? '12 بالليل' : h === 12 ? '12 الضهر' : h < 12 ? h + ' الصبح' : (h - 12) + (h < 16 ? ' الضهر' : h < 19 ? ' العصر' : ' بالليل');
+  // اليوم والساعة بتوقيت القاهرة، حتى لو جهاز العميل على توقيت تاني
+  const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  const today = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(now.weekday), slot = SHOP.hours[today][1];
+  const open = slot && +now.hour >= slot[0] && +now.hour < slot[1];
+  $('#footer').innerHTML = `<div class="wrap">
+    <div>
+      <a class="logo" href="${at || '#film'}"><img src="images/logo.webp" alt="" width="62" height="62">دكان الاريزو</a>
+      <p>قطع غيار وزيوت وإكسسوارات لعربيات أريزو 5. متجر مستقل، مش تابع لشركة شيري.</p>
+      <nav aria-label="روابط"><a href="${at}#cats">الأقسام</a><a href="${at}#products">المنتجات</a><a href="oils.html">زيوت المحرك</a><a href="${at}#kit">طقم الزيت</a><a href="${at}#check">عربيتك بتشتكي؟</a><a href="${at}#ask">صوّر القطعة</a></nav>
+    </div>
+    <address>
+      <h2>زورنا أو كلمنا</h2>
+      <a class="tel" href="tel:+2${SHOP.phone}" dir="ltr">${SHOP.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3')}</a>
+      <p>${SHOP.address}</p>
+      <a class="btn amber" href="${SHOP.map}" target="_blank" rel="noopener">افتح المكان على الخريطة</a>
+    </address>
+    <div>
+      <h2>مواعيد المحل <span class="${open ? 'open' : ''}">${open ? 'مفتوح دلوقتي' : 'مقفول دلوقتي'}</span></h2>
+      <dl>${SHOP.hours.map(([d, h], i) => `<div${i === today ? ' class="today"' : ''}><dt>${d}</dt><dd>${h ? `${clock(h[0])} لـ ${clock(h[1])}` : 'مقفول'}</dd></div>`).join('')}</dl>
+    </div>
+  </div>`;
+}
+
 /* ===== موديل العربية ===== */
-const find = id => PRODUCTS.find(p => p.id === id) || OIL_ITEMS.find(p => p.id === id) || EXTRA.find(p => p.id === id) || (id.startsWith('scent:') && { id, name: 'فواحة زجاج، ريحة ' + id.slice(6), price: 150, img: 'images/cat-fresh.webp' });
+const find = id => PRODUCTS.find(p => p.id === id) || MORE.find(p => p.id === id) || OIL_ITEMS.find(p => p.id === id) || EXTRA.find(p => p.id === id) || (id.startsWith('scent:') && { id, name: 'فواحة زجاج، ريحة ' + id.slice(6), price: 150, img: 'images/cat-fresh.webp' });
 let year = '2022';
 try { year = localStorage.getItem('dokan-year') || year; } catch { }
 const setYear = y => { year = y; try { localStorage.setItem('dokan-year', y); } catch { } };
@@ -141,7 +266,7 @@ function add(id, from) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return;
-  const box = b.closest('.card,.oil,.parts li,.equation');
+  const box = b.closest('.card,.oil,.equation,.fix li');
   add(b.dataset.add, box && $('img', box));
 });
 $('#cartList').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; cart[b.dataset.id] += +b.dataset.q; if (cart[b.dataset.id] < 1) delete cart[b.dataset.id]; drawCart(); };

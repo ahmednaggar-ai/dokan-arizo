@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="style.css?v=13" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -56,8 +56,8 @@
         <a href="index.html#cats">الأقسام</a>
         <a href="index.html#products">المنتجات</a>
         <a href="index.html#kit">طقم الزيت</a>
-        <a href="index.html#km">الصيانة</a>
-        <a href="index.html#scent">الفواحات</a>
+        <a href="index.html#check">الأعطال</a>
+        <a href="index.html#ask">صوّر القطعة</a>
       </nav>
       <div class="tools">
         <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
@@ -79,6 +79,7 @@
     <main class="oils">
       <div class="oils-head">
         <div class="wrap">
+          <nav class="cat-nav" id="catNav" aria-label="أقسام المحل"></nav>
           <h1>زيوت المحرك</h1>
           <p>
             اختار اللي يناسبك من الفلتر، وراجع اللزوجة على كتيب عربيتك.
@@ -119,28 +120,8 @@
       </div>
     </main>
 
-    <footer>
-      <div class="wrap">
-        <div>
-          <a class="logo" href="index.html"
-            ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
-            الاريزو</a
-          >
-          <p>
-            قطع غيار وزيوت وإكسسوارات لعربيات أريزو 5. متجر مستقل، مش تابع لشركة
-            شيري.
-          </p>
-        </div>
-        <nav aria-label="روابط">
-          <a href="index.html#products">المنتجات</a><a href="oils.html">زيوت المحرك</a
-          ><a href="index.html#kit">طقم الزيت</a
-          ><a href="index.html#km">مواعيد الصيانة</a><a href="index.html#scent">الفواحات</a>
-        </nav>
-        <p>
-          صور العبوات من مواقع الشركات وموزعيها، والعلامات التجارية ملك أصحابها.
-        </p>
-      </div>
-    </footer>
+    <!-- الفوتر بيتكتب من shop.js: العنوان والتليفون والمواعيد في SHOP -->
+    <footer id="footer"></footer>
 
     <!-- السلة -->
     <div class="veil" id="veil" hidden></div>
@@ -169,7 +150,7 @@
       </div>
     </aside>
 
-    <script src="shop.js?v=8"></script>
-    <script src="oils.js?v=8"></script>
+    <script src="shop.js?v=13"></script>
+    <script src="oils.js?v=13"></script>
   </body>
 </html>

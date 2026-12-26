@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="style.css?v=13" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -56,8 +56,8 @@
         <a href="#cats">الأقسام</a>
         <a href="#products">المنتجات</a>
         <a href="#kit">طقم الزيت</a>
-        <a href="#km">الصيانة</a>
-        <a href="#scent">الفواحات</a>
+        <a href="#check">الأعطال</a>
+        <a href="#ask">صوّر القطعة</a>
       </nav>
       <div class="tools">
         <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
@@ -193,26 +193,46 @@
             >زيوت المحرك</span
           >
         </a>
-        <button class="tile reveal" data-cat="كهرباء">
+        <a class="tile reveal" href="category.html?c=fluids">
+          <img src="images/cat-fluids.webp" alt="" loading="lazy" /><span
+            >فتيس ورادياتير</span
+          >
+        </a>
+        <a class="tile reveal" href="category.html?c=body">
+          <img src="images/cat-body.webp" alt="" loading="lazy" /><span
+            >فوانيس وبودي</span
+          >
+        </a>
+        <a class="tile reveal" href="category.html?c=screens">
+          <img src="images/cat-screens.webp" alt="" loading="lazy" /><span
+            >شاشات وإضاءة</span
+          >
+        </a>
+        <a class="tile reveal" href="category.html?c=electric">
           <img src="images/cat-electric.webp" alt="" loading="lazy" /><span
             >كهرباء</span
           >
-        </button>
-        <button class="tile reveal" data-cat="فرامل">
+        </a>
+        <a class="tile reveal" href="category.html?c=brakes">
           <img src="images/cat-brakes.webp" alt="" loading="lazy" /><span
             >فرامل</span
           >
-        </button>
-        <button class="tile reveal" data-cat="فواحات">
+        </a>
+        <a class="tile reveal" href="category.html?c=filters">
+          <img src="images/cat-filters.webp" alt="" loading="lazy" /><span
+            >فلاتر</span
+          >
+        </a>
+        <a class="tile reveal" href="category.html?c=scents">
           <img src="images/cat-fresh.webp" alt="" loading="lazy" /><span
             >فواحات</span
           >
-        </button>
-        <button class="tile reveal" data-cat="إكسسوارات">
+        </a>
+        <a class="tile reveal" href="category.html?c=accessories">
           <img src="images/cat-cabin.webp" alt="" loading="lazy" /><span
             >إكسسوارات</span
           >
-        </button>
+        </a>
       </section>
 
       <!-- المنتجات -->
@@ -259,97 +279,59 @@
         </div>
       </section>
 
-      <!-- العداد -->
-      <section class="km" id="km">
+      <!-- الأعطال -->
+      <section class="check" id="check">
         <img class="bg" src="images/bg-gauge.webp" alt="" loading="lazy" />
         <div class="wrap">
-          <h2 class="reveal">العداد كام؟</h2>
-          <p class="reveal">
-            حرّك المؤشر لحد رقم عربيتك، وشوف إيه اللي ميعاده جه.
-          </p>
-          <div class="odo reveal">
-            <div class="digits" id="digits" dir="ltr" aria-hidden="true"></div>
-            <span>كم</span>
+          <div class="check-pick reveal">
+            <h2>عربيتك بتشتكي من إيه؟</h2>
+            <p>اختار اللي حاسس بيه، وشوف القطع اللي ممكن تحله.</p>
+            <div
+              class="faults"
+              id="faults"
+              role="group"
+              aria-label="اختار الشكوى"
+            ></div>
           </div>
-          <input
-            type="range"
-            id="kmRange"
-            min="1000"
-            max="80000"
-            step="500"
-            value="20000"
-            aria-label="قراءة العداد بالكيلومتر"
-          />
-          <ul class="due" id="due" aria-live="polite"></ul>
-          <small class="note"
-            >المواعيد استرشادية. الرقم النهائي في كتيب الصيانة بتاع
-            عربيتك.</small
-          >
+          <div class="fix reveal" id="fix" aria-live="polite"></div>
+          <small>دي أسباب محتملة، ومتغنيش عن كشف الميكانيكي.</small>
         </div>
       </section>
 
-      <!-- الفواحات -->
-      <section class="scent" id="scent">
-        <img class="bg sway" src="images/bg-fresh.webp" alt="" loading="lazy" />
-        <div class="tint" id="tint" aria-hidden="true"></div>
-        <canvas id="mist" aria-hidden="true"></canvas>
+      <!-- صوّر القطعة -->
+      <section class="photo" id="ask">
         <div class="wrap">
-          <div class="scent-copy reveal">
-            <h2>ريحة عربيتك على مزاجك</h2>
-            <p id="scentText"></p>
-            <strong>150 ج.م</strong>
-            <button class="btn amber" id="scentAdd">ضيف الفواحة للسلة</button>
+          <div class="ask-copy reveal">
+            <h2>مش عارف اسم القطعة؟ صوّرها</h2>
+            <ol>
+              <li>صوّر القطعة القديمة، ولو عليها رقم خليه باين.</li>
+              <li>اكتب موديل عربيتك، وابعت الصورة على واتساب.</li>
+              <li>هنرد عليك باسم القطعة وسعرها، ونأكد إنها على مقاس عربيتك.</li>
+            </ol>
+            <div class="ask-form">
+              <label>سنة الصنع<select id="askYear"></select></label>
+              <label
+                >القطعة منين؟
+                <input
+                  id="askWhat"
+                  type="text"
+                  maxlength="80"
+                  placeholder="مثلاً: جنب الموتور"
+              /></label>
+              <a class="btn dark" id="askSend" target="_blank" rel="noopener"
+                >افتح واتساب وابعت الصورة</a
+              >
+            </div>
           </div>
-          <div
-            class="scents reveal"
-            id="scents"
-            role="group"
-            aria-label="اختار الريحة"
-          ></div>
+          <div class="shot-box reveal" id="shot" aria-hidden="true">
+            <i></i><b></b>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer>
-      <div class="wrap">
-        <div>
-          <a class="logo" href="#film"
-            ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
-            الاريزو</a
-          >
-          <p>
-            قطع غيار وزيوت وإكسسوارات لعربيات أريزو 5. متجر مستقل، مش تابع لشركة
-            شيري.
-          </p>
-        </div>
-        <nav aria-label="روابط">
-          <a href="#products">المنتجات</a><a href="oils.html">زيوت المحرك</a
-          ><a href="#kit">طقم الزيت</a
-          ><a href="#km">مواعيد الصيانة</a><a href="#scent">الفواحات</a>
-        </nav>
-        <details>
-          <summary>مصادر الصور</summary>
-          <p>فيلم العربية وصورها متولدين بالذكاء الاصطناعي.</p>
-          <p>
-            فواحة التكييف: Febreze Car Air Freshener، TaurusEmerald،
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-              >CC BY-SA 4.0</a
-            >.
-          </p>
-          <p>
-            الدواسات: Fitted rubber car mats، Keystones،
-            <a href="https://creativecommons.org/licenses/by-sa/3.0/"
-              >CC BY-SA 3.0</a
-            >.
-          </p>
-          <p>
-            صور عبوات الزيوت والفلاتر من مواقع الشركات وموزعيها، والعلامات التجارية ملك
-            أصحابها.
-          </p>
-          <p>الصور اتقصّت واتعدّلت ألوانها. باقي الصور من Unsplash.</p>
-        </details>
-      </div>
-    </footer>
+    <!-- الفوتر بيتكتب من shop.js: العنوان والتليفون والمواعيد في SHOP -->
+    <footer id="footer"></footer>
 
     <!-- السلة -->
     <div class="veil" id="veil" hidden></div>
@@ -378,7 +360,7 @@
       </div>
     </aside>
 
-    <script src="shop.js?v=8"></script>
-    <script src="script.js?v=8"></script>
+    <script src="shop.js?v=13"></script>
+    <script src="script.js?v=13"></script>
   </body>
 </html>
