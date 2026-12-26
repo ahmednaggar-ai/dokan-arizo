@@ -328,6 +328,8 @@ new IntersectionObserver((es, o) => { const e = es.at(-1);
 }, { threshold: .35 }).observe($('.odo'));
 if (!calm) new IntersectionObserver(es => { const e = es.at(-1); mistOn = e.isIntersecting; if (mistOn && !mistRaf) mist(); }).observe($('#scent'));
 
+let filmDone = () => true;                               // الأنيميشن وصل لآخر فريم؟
+
 /* ===== الفيلم =====
    فريمات فيديو العربية (images/film، 16 فريم في الثانية): a المقدمة، b التفكيك، c اللفة الأخيرة.
    التجميع هو نفس فريمات التفكيك بالعكس. المقدمة بتشتغل لوحدها أول ما الصفحة تفتح، والباقي مع السكرول.
@@ -372,10 +374,12 @@ if (!calm) {
   function play(t) {
     if (began && floor < INTRO) floor = Math.min(INTRO, (t - began) / 1000 * 16);
     const to = Math.max(goal, floor);
-    at += (to - at) * (1 - Math.exp(-Math.max(t - filmT, 0) / 85)); filmT = t;
+    const dt = Math.max(t - filmT, 0), most = dt * .13;   // أقصى سرعة 130 فريم في الثانية، فالسكرول السريع ميخطفش الأنيميشن
+    at += clamp((to - at) * (1 - Math.exp(-dt / 85)), -most, most); filmT = t;
     if (Math.abs(to - at) < .3) at = to;
     draw(); filmRaf = at === to && !(began && floor < INTRO) ? 0 : requestAnimationFrame(play);
   }
+  filmDone = () => at > LAST - 1;
   const kick = () => { if (!filmRaf) { filmT = performance.now(); filmRaf = requestAnimationFrame(play); } };
   const seek = () => {
     const r = film.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1);
@@ -399,6 +403,98 @@ if (!calm) {
     await Promise.all(first.map(load));
     rest.filter(k => !first.includes(k)).forEach(load);
   })();
+}
+
+/* ===== المحطتين =====
+   1) آخر الفيلم: السكرول السريع يقف هنا لحد ما الأنيميشن يخلص.
+   2) قسم العربية: سكرول تاني بينقل ليه بنعومة، وبيقف عنده لحظة، وبعدها السكرول عادي.
+   وانت طالع نفس الكلام بالعكس. لينكات القايمة والكيبورد مبيقفوش. */
+{
+  const film = $('#film'), parts = $('#parts'), root = document.documentElement, now = () => performance.now();
+  const px = (el, k) => parseFloat(getComputedStyle(el)[k]) || 0;
+  const endOf = () => film.getBoundingClientRect().bottom + scrollY - innerHeight;
+  const carAt = () => parts.getBoundingClientRect().top + scrollY - px(parts, 'scrollMarginTop') - px(root, 'scrollPaddingTop');
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  let raf = 0, rest = 0, wait = 0, onEnd = false, wheelAt = -1e9, aim = 0;           // حركة الانتقال والوقفة
+  let finger = false, mine = false, touchAt = -1e9, startX = 0, startY = 0, from = 0;
+
+  const halt = toEnd => { rest = now(); onEnd = toEnd; wait = toEnd ? 350 : 500; };
+  function busy() {
+    if (raf) return true;
+    if (!rest) return false;
+    const t = now() - rest;
+    if (t > 2400 || t > wait && now() - wheelAt > 140 && (!onEnd || filmDone())) rest = 0;
+    return rest > 0;
+  }
+  function glide(toEnd) {
+    const y0 = scrollY, d = (toEnd ? endOf() : carAt()) - y0;
+    cancelAnimationFrame(raf); raf = 0;
+    if (calm || Math.abs(d) < 2) { jump(y0 + d); return halt(toEnd); }
+    const t0 = now(), ms = clamp(Math.abs(d) * 1.1, 400, 950);
+    const step = () => {
+      const t = Math.min((now() - t0) / ms, 1);
+      jump(y0 + d * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2));
+      if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; halt(toEnd); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  // الحركة دي هتعدي على محطة؟ بترجّع true لآخر الفيلم، false لقسم العربية، null لو السكرول عادي
+  function next(dir, y, to) {
+    const a = endOf(), b = carAt();
+    if (dir > 0 && y < b - 2) return y < a - 2 ? (to >= a ? true : null) : false;
+    if (dir < 0 && y > a + 2) return y > b + 2 ? (to <= b ? false : null) : true;
+    return null;
+  }
+
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || !e.deltaY || drawer.classList.contains('open')) return;
+    const on = busy(), fresh = now() - wheelAt > 200; wheelAt = now();
+    if (on) return e.preventDefault();
+    const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    aim = (fresh ? scrollY : aim) + d;
+    const to = next(Math.sign(d), scrollY, aim);
+    if (to !== null) { e.preventDefault(); aim = scrollY; glide(to); }
+  }, { passive: false });
+
+  addEventListener('touchstart', e => {
+    finger = true; mine = false; from = scrollY; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    touchAt = now();
+    if (e.touches.length > 1 || drawer.classList.contains('open')) return;
+    if (!mine) {
+      if (busy()) mine = true;
+      else {
+        const dx = e.touches[0].clientX - startX, dy = startY - e.touches[0].clientY;
+        if (!e.cancelable || Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx)) return;
+        const to = next(Math.sign(dy), scrollY, scrollY);
+        if (to === null) return;
+        mine = true; glide(to);
+      }
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const lift = () => {
+    finger = false; if (mine || raf) return;
+    const y = scrollY, a = endOf(), b = carAt();
+    if (now() - touchAt > 3000) return;
+    if (from < a - 2 && y > a + 2) glide(from < a - 60 || y - a < (b - a) * .3); // الصباع عدّى آخر الفيلم: ارجع له، إلا لو كان واقف عنده أصلاً
+    else if (from > b + 2 && y < b - 2) glide(from < b + 60 && b - y > (b - a) * .3);
+    else if (y > a + 2 && y < b - 2) glide(y - a < b - y);
+  };
+  addEventListener('touchend', lift); addEventListener('touchcancel', lift);
+  addEventListener('scroll', () => {                     // اندفاع السكرول بعد ما الصباع يتشال
+    const y = scrollY;
+    if (raf || finger || now() - touchAt > 3000) return;
+    const a = endOf(), b = carAt();
+    if (rest) { if (Math.abs(y - (onEnd ? a : b)) > 1 && busy()) jump(onEnd ? a : b); return; }
+    // المقارنة بمكان بداية السحبة، عشان لو الصباع اتشال عند المحطة بالظبط متفوتش
+    if (from < a - 2 && y > a) { jump(from = a); halt(true); }
+    else if (from > b + 2 && y < b) { jump(from = b); halt(false); }
+  }, { passive: true });
+
+  const free = () => { cancelAnimationFrame(raf); raf = rest = 0; touchAt = -1e9; };
+  addEventListener('click', free, true); addEventListener('keydown', free, true);
 }
 
 /* ===== تشغيل ===== */
