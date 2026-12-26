@@ -1,51 +1,5 @@
-/* دكان الاريزو. فريمات الفيلم في images/film، وفريمات لف العربية في images/orbit */
+/* دكان الاريزو: الصفحة الرئيسية. المنتجات والسلة في shop.js، فريمات الفيلم في images/film، وفريمات لف العربية في images/orbit */
 'use strict';
-
-/* ===== إعدادات تعدلها ===== */
-// رقم واتساب المحل بالصيغة الدولية من غير + (مثال: 2010xxxxxxxx).
-// لو سبته فاضي، واتساب هيفتح ويخلي العميل يختار يبعت لمين.
-const WHATSAPP = '';
-
-// الأسعار تجريبية
-const PRODUCTS = [
-  { id: 'oil', cat: 'زيوت', name: 'زيت محرك 5W-30 تخليقي 4 لتر', price: 1450, img: 'images/p-oil.webp' },
-  { id: 'pads', cat: 'فرامل', name: 'طقم تيل فرامل أمامي', price: 980, img: 'images/p-brakes.webp' },
-  { id: 'air', cat: 'فلاتر', name: 'فلتر هواء محرك', price: 260, img: 'images/p-air-filter.webp' },
-  { id: 'plugs', cat: 'كهرباء', name: 'طقم بوجيهات 4 قطع', price: 720, img: 'images/p-plugs.webp' },
-  { id: 'oilf', cat: 'فلاتر', name: 'فلتر زيت محرك', price: 190, img: 'images/p-oil-filter.webp' },
-  { id: 'vent', cat: 'فواحات', name: 'فواحة فتحة التكييف', price: 120, img: 'images/p-vent.webp' },
-  { id: 'mats', cat: 'إكسسوارات', name: 'طقم دواسات', price: 1100, img: 'images/p-mats.webp' },
-  { id: 'holder', cat: 'إكسسوارات', name: 'حامل موبايل للتابلوه', price: 230, img: 'images/p-holder.webp' }
-];
-const EXTRA = [
-  { id: 'kit', name: 'طقم تغيير الزيت', price: 1790, img: 'images/kit-oil.webp' }
-];
-const SCENTS = [
-  { name: 'عود', hint: 'خشبي ودافي', text: 'ريحة خشبية تقيلة بتفضل في المقصورة، ومناسبة للشتا والمشاوير الطويلة.', c: '#C9772B' },
-  { name: 'فانيليا', hint: 'حلو وهادي', text: 'ريحة حلوة وهادية من غير ما تبقى تقيلة في الزحمة.', c: '#E8C98A' },
-  { name: 'ليمون', hint: 'منعش وخفيف', text: 'ريحة منعشة بتفوّق الصبح وبتغطي على ريحة الأكل والسجاير.', c: '#B9C832' },
-  { name: 'قهوة', hint: 'قوي ومحمّص', text: 'ريحة بن محمّص لأصحاب المشاوير بدري.', c: '#7A4A2B' }
-];
-// مواعيد الصيانة بالكيلومتر: راجعها على كتيب العربية
-const SERVICE = [
-  { name: 'زيت المحرك وفلتر الزيت', every: 10000 },
-  { name: 'فلتر الهواء والتكييف', every: 20000 },
-  { name: 'البوجيهات', every: 40000 },
-  { name: 'زيت الفتيس ومياه الرادياتير', every: 60000 }
-];
-
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const money = n => n.toLocaleString('en-US') + ' ج.م';
-const icon = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-/* ===== الهيدر ===== */
-const top_ = $('#top'), nav = $('#nav'), menuBtn = $('#menuBtn');
-const setMenu = on => { nav.classList.toggle('open', on); top_.classList.toggle('menu', on); menuBtn.setAttribute('aria-expanded', on); };
-menuBtn.onclick = () => setMenu(!nav.classList.contains('open'));
-nav.onclick = e => { if (e.target.closest('a')) setMenu(false); };
 
 /* ===== اختار القطعة من على العربية =====
    العربية هنا 61 فريم حقيقي (images/orbit) لنص لفة: 0 = من قدام، 30 = من الجنب، 60 = من ورا.
@@ -77,13 +31,18 @@ const seen = ([from, to], k) => { const m = half(k)[0]; return m >= from && m <=
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const stage = $('#stage'), partsList = $('#partsList');
 let openId = null, showPart = () => { };
-partsList.innerHTML = Object.keys(PARTS).map(id => { const p = PRODUCTS.find(q => q.id === id); return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${p.img}" alt="" loading="lazy"><b>${p.name}</b><span>${money(p.price)}</span></button><button class="add" data-add="${id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`; }).join('');
+const OILS_PAGE = 'oils.html';
+partsList.innerHTML = Object.keys(PARTS).map(id => { if (id === 'oil') return `<li data-spot="oil"><button class="part" aria-pressed="false"><img src="images/castrol-edge-5w30.webp" alt=""><b>زيوت المحرك</b><span>${OILS.length} نوع من ${BRANDS.length} شركات</span></button><a class="add" href="${OILS_PAGE}" aria-label="شوف كل الزيوت">${icon('next')}</a></li>`; const p = PRODUCTS.find(q => q.id === id); return `<li data-spot="${id}"><button class="part" aria-pressed="false"><img src="${p.img}" alt="" loading="lazy"><b>${p.name}</b><span>${money(p.price)}</span></button><button class="add" data-add="${id}" aria-label="ضيف ${p.name} للسلة">${icon('plus')}</button></li>`; }).join('');
 function openPart(id) {
   openId = id;
   $$('li', partsList).forEach(l => { const on = l.dataset.spot === id; l.classList.toggle('on', on); $('.part', l).setAttribute('aria-pressed', on); });
   $$('.dot', stage).forEach(d => d.setAttribute('aria-pressed', d.dataset.spot === id));
 }
-partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); } };
+// الزيوت: العربية تقرّب على الكبوت، وبعدها تفتح صفحة الزيوت
+let trip = 0;
+const visit = id => { clearTimeout(trip); if (id === 'oil') trip = setTimeout(() => location.href = OILS_PAGE, calm ? 0 : 1100); };
+addEventListener('pageshow', e => { if (e.persisted) { openPart(null); showPart(null); } });
+partsList.onclick = e => { const b = e.target.closest('.part'); if (b) { const id = b.parentNode.dataset.spot; openPart(id); showPart(id); visit(id); } };
 
 function startCar() {
   const car = $('#car'), cv = $('#orbit'), cx = cv.getContext('2d'), dots = $('#dots'), beams = $('#beams'), rail = $('#railDot');
@@ -130,7 +89,7 @@ function startCar() {
 
   stage.addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('.dot,.spin')) return;
-    dragging = true; lastX = e.clientX; lastT = e.timeStamp; flick = 0;
+    visit(null); dragging = true; lastX = e.clientX; lastT = e.timeStamp; flick = 0;
     stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); wake();
   });
   stage.addEventListener('pointermove', e => {
@@ -176,7 +135,7 @@ function startCar() {
     }
   }
   $('#lights').onclick = e => { beep(); const on = !beams.classList.contains('on'); setLights(on); e.currentTarget.setAttribute('aria-pressed', on); };
-  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); } };
+  dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); visit(id); } };
 
   const dir = `images/orbit/${stage.clientWidth * Math.min(devicePixelRatio || 1, 2) > 1000 ? 'lg' : 'sm'}/`;
   const load = k => { const im = new Image(); im.src = dir + String(k).padStart(2, '0') + '.webp'; return im.decode().then(() => { frames[k] = im; if (!raf) render(); }, () => { }); };
@@ -198,9 +157,9 @@ stage.classList.add('wait');
 new IntersectionObserver((es, o) => { const e = es.at(-1); if (e.isIntersecting) { o.disconnect(); startCar(); } }, { rootMargin: '1400px 0px' }).observe(stage);
 
 /* ===== المنتجات ===== */
-const find = id => PRODUCTS.find(p => p.id === id) || EXTRA.find(p => p.id === id) || (id.startsWith('scent:') && { id, name: 'فواحة زجاج، ريحة ' + id.slice(6), price: 150, img: 'images/cat-fresh.webp' });
 const grid = $('#grid'), chips = $('#chips');
-let cat = 'الكل', year = '2022';
+let cat = 'الكل';
+$('#fYear').value = year;
 chips.innerHTML = ['الكل', ...new Set(PRODUCTS.map(p => p.cat))].map(c => `<button data-c="${c}">${c}</button>`).join('');
 function drawGrid() {
   $$('button', chips).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat));
@@ -212,48 +171,9 @@ function drawGrid() {
     </article>`).join('');
 }
 const pickCat = c => { cat = c; drawGrid(); };
-chips.onclick = e => { const b = e.target.closest('button'); if (b) pickCat(b.dataset.c); };
-$$('.tile').forEach(t => t.onclick = () => { pickCat(t.dataset.cat); $('#products').scrollIntoView(); });
-$('#finder').onsubmit = e => { e.preventDefault(); year = $('#fYear').value; pickCat('الكل'); $('#products').scrollIntoView(); };
-
-/* ===== السلة ===== */
-let cart = {};
-try { cart = JSON.parse(localStorage.getItem('dokan-cart')) || {}; } catch { }
-for (const id in cart) if (!find(id) || !(cart[id] > 0)) delete cart[id];
-const drawer = $('#drawer'), veil = $('#veil'), countEl = $('#cartCount');
-function drawCart() {
-  const items = Object.entries(cart), n = items.reduce((s, [, q]) => s + q, 0), total = items.reduce((s, [id, q]) => s + find(id).price * q, 0);
-  countEl.textContent = n; countEl.hidden = !n;
-  $('#cartList').innerHTML = items.map(([id, q]) => { const p = find(id); return `<li><img src="${p.img}" alt=""><div><b>${p.name}</b>${money(p.price)}</div><span class="qty"><button data-q="1" data-id="${id}" aria-label="زوّد">${icon('plus')}</button><span>${q}</span><button data-q="-1" data-id="${id}" aria-label="قلل">${icon('minus')}</button></span></li>`; }).join('')
-    || '<li class="empty">السلة فاضية. دوس على + جنب أي قطعة عشان تضيفها.</li>';
-  $('#cartFoot').hidden = !n;
-  $('#cartTotal').textContent = money(total);
-  const msg = 'طلب من دكان الاريزو (أريزو 5 موديل ' + year + '):\n' + items.map(([id, q]) => `${q} × ${find(id).name} = ${money(find(id).price * q)}`).join('\n') + '\nالإجمالي: ' + money(total);
-  $('#checkout').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
-  try { localStorage.setItem('dokan-cart', JSON.stringify(cart)); } catch { }
-}
-function add(id, from) {
-  cart[id] = (cart[id] || 0) + 1; drawCart();
-  const bump = () => { countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump'); };
-  if (!from || calm) return bump();
-  const a = from.getBoundingClientRect(), b = $('#cartOpen').getBoundingClientRect(), img = new Image();
-  img.src = find(id).img; img.className = 'fly'; img.alt = '';
-  Object.assign(img.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  document.body.append(img);
-  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-  img.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px,${dy * .5 - 90}px) scale(.55) rotate(-9deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: .5 }], { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)' })
-    .onfinish = () => { img.remove(); bump(); };
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-add]'); if (!b) return;
-  const box = b.closest('.card,.parts li,.equation');
-  add(b.dataset.add, box && $('img', box));
-});
-$('#cartList').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; cart[b.dataset.id] += +b.dataset.q; if (cart[b.dataset.id] < 1) delete cart[b.dataset.id]; drawCart(); };
-const setDrawer = on => { drawer.classList.toggle('open', on); drawer.inert = !on; veil.hidden = !on; document.body.style.overflow = on ? 'hidden' : ''; (on ? $('#cartClose') : $('#cartOpen')).focus(); };
-$('#cartOpen').onclick = () => { drawCart(); setDrawer(true); };
-$('#cartClose').onclick = veil.onclick = () => setDrawer(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (drawer.classList.contains('open')) setDrawer(false); setMenu(false); } });
+chips.onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.c === 'زيوت' ? location.href = OILS_PAGE : pickCat(b.dataset.c); };
+$$('.tile[data-cat]').forEach(t => t.onclick = () => { pickCat(t.dataset.cat); $('#products').scrollIntoView(); });
+$('#finder').onsubmit = e => { e.preventDefault(); setYear($('#fYear').value); pickCat('الكل'); $('#products').scrollIntoView(); };
 
 /* ===== العداد ===== */
 const range = $('#kmRange'), digits = $('#digits');
@@ -306,6 +226,11 @@ $$('.reveal').forEach(el => io.observe(el));
 $$('.tile').forEach((t, i) => t.style.setProperty('--d', i * .08 + 's'));
 
 const eq = $('#equation');
+{ // أسعار الطقم من shop.js
+  const oil = KIT.liters * KIT.liter, f = find('oilf').price, a = find('air').price;
+  $('#kitOil').textContent = `${KIT.liters} عبوات 1 لتر، ${money(oil)}`; $('#kitFilter').textContent = money(f); $('#kitAir').textContent = money(a);
+  $('#kitPrice').textContent = KIT.price.toLocaleString('en-US'); $('#kitWas').textContent = `بدل ${money(oil + f + a)} لو اشتريتهم لوحدهم`;
+}
 let queued = false;
 function onScroll() {
   queued = false;
@@ -315,7 +240,7 @@ function onScroll() {
   if (r.top < vh * 1.2 && r.bottom > -200) {
     const p = smooth(0, 1, (vh * .98 - r.top) / (vh * .5));
     eq.style.setProperty('--p', p.toFixed(3));
-    $('#kitPrice').textContent = Math.round(1790 * p).toLocaleString('en-US');
+    $('#kitPrice').textContent = Math.round(KIT.price * p).toLocaleString('en-US');
   }
 }
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -416,7 +341,7 @@ if (!calm) {
   const carAt = () => parts.getBoundingClientRect().top + scrollY - px(parts, 'scrollMarginTop') - px(root, 'scrollPaddingTop');
   const jump = y => scrollTo({ top: y, behavior: 'instant' });
   let raf = 0, rest = 0, wait = 0, onEnd = false, wheelAt = -1e9, aim = 0;           // حركة الانتقال والوقفة
-  let finger = false, mine = false, touchAt = -1e9, startX = 0, startY = 0, from = 0;
+  let finger = false, mine = false, touchAt = -1e9, startX = 0, startY = 0, from = 0, settle = 0;
 
   const halt = toEnd => { rest = now(); onEnd = toEnd; wait = toEnd ? 350 : 500; };
   function busy() {
@@ -487,13 +412,15 @@ if (!calm) {
     const y = scrollY;
     if (raf || finger || now() - touchAt > 3000) return;
     const a = endOf(), b = carAt();
+    clearTimeout(settle);                                // لو السكرول هدي في النص بين المحطتين، كمّل للأقرب
+    settle = setTimeout(() => { const y = scrollY, a = endOf(), b = carAt(); if (!finger && !raf && y > a + 2 && y < b - 2) glide(y - a < b - y); }, 160);
     if (rest) { if (Math.abs(y - (onEnd ? a : b)) > 1 && busy()) jump(onEnd ? a : b); return; }
     // المقارنة بمكان بداية السحبة، عشان لو الصباع اتشال عند المحطة بالظبط متفوتش
     if (from < a - 2 && y > a) { jump(from = a); halt(true); }
     else if (from > b + 2 && y < b) { jump(from = b); halt(false); }
   }, { passive: true });
 
-  const free = () => { cancelAnimationFrame(raf); raf = rest = 0; touchAt = -1e9; };
+  const free = () => { clearTimeout(settle); cancelAnimationFrame(raf); raf = rest = 0; touchAt = -1e9; };
   addEventListener('click', free, true); addEventListener('keydown', free, true);
 }
 

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>زيوت المحرك | دكان الاريزو</title>
+    <meta
+      name="description"
+      content="زيوت المحرك المتاحة في دكان الاريزو: كاسترول وشل وموبيل وتوتال وليكوي مولي وموتول."
+    />
+    <meta name="theme-color" content="#0B0F14" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="icon" type="image/webp" href="images/logo.webp" />
+    <link rel="stylesheet" href="style.css?v=8" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-cart" viewBox="0 0 24 24">
+        <circle cx="9" cy="20" r="1.4" />
+        <circle cx="18" cy="20" r="1.4" />
+        <path d="M2 3h3l2.6 12h11l2-8.500H6" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.500l4.500 4.500L19 7" />
+      </symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24">
+        <path d="M15 5l-7 7 7 7" />
+      </symbol>
+      <symbol id="i-light" viewBox="0 0 24 24">
+        <path
+          d="M13 5c4.500 0 8 3 8 7s-3.500 7-8 7c-2-2-3-4.300-3-7s1-5 3-7zM7 7L2.500 6M6.500 12H2M7 17l-4.500 1"
+        />
+      </symbol>
+    </svg>
+
+    <header class="top solid" id="top">
+      <a class="logo" href="index.html"
+        ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
+        الاريزو</a
+      >
+      <nav id="nav" class="nav" aria-label="أقسام الصفحة">
+        <a href="index.html#parts">اختار من العربية</a>
+        <a href="index.html#cats">الأقسام</a>
+        <a href="index.html#products">المنتجات</a>
+        <a href="index.html#kit">طقم الزيت</a>
+        <a href="index.html#km">الصيانة</a>
+        <a href="index.html#scent">الفواحات</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn cart-btn" id="cartOpen" aria-label="افتح السلة">
+          <svg class="i"><use href="#i-cart" /></svg
+          ><span class="count" id="cartCount" hidden>0</span>
+        </button>
+        <button
+          class="icon-btn menu-btn"
+          id="menuBtn"
+          aria-label="القايمة"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <svg class="i"><use href="#i-menu" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="oils">
+      <div class="oils-head">
+        <div class="wrap">
+          <h1>زيوت المحرك</h1>
+          <p>
+            اختار اللي يناسبك من الفلتر، وراجع اللزوجة على كتيب عربيتك.
+          </p>
+        </div>
+      </div>
+      <div class="oil-shop wrap">
+        <aside class="oil-filter" id="filter" aria-label="فلتر الزيوت">
+          <button
+            class="btn dark filter-btn"
+            id="filterBtn"
+            aria-expanded="false"
+            aria-controls="filterBox"
+          >
+            فلتر الزيوت
+          </button>
+          <div id="filterBox">
+            <div id="groups"></div>
+            <button class="btn dark filter-done" id="filterDone"></button>
+          </div>
+        </aside>
+        <div>
+          <div class="oil-bar">
+            <strong id="oilCount" aria-live="polite"></strong>
+            <button id="filterClear" hidden>امسح الفلتر</button>
+          </div>
+          <div class="oil-grid" id="oils"></div>
+          <p class="oil-none" id="oilNone" hidden>
+            مفيش زيت بالمواصفات دي كلها. شيل اختيار من الفلتر وجرب تاني.
+          </p>
+        </div>
+      </div>
+      <div class="oil-help wrap">
+        <p>مش متأكد أنهي زيت لعربيتك؟ ابعتلنا الموديل وقراءة العداد.</p>
+        <a class="btn dark" id="oilAsk" target="_blank" rel="noopener"
+          >اسألنا على واتساب</a
+        >
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div>
+          <a class="logo" href="index.html"
+            ><img src="images/logo.webp" alt="" width="62" height="62" />دكان
+            الاريزو</a
+          >
+          <p>
+            قطع غيار وزيوت وإكسسوارات لعربيات أريزو 5. متجر مستقل، مش تابع لشركة
+            شيري.
+          </p>
+        </div>
+        <nav aria-label="روابط">
+          <a href="index.html#products">المنتجات</a><a href="oils.html">زيوت المحرك</a
+          ><a href="index.html#kit">طقم الزيت</a
+          ><a href="index.html#km">مواعيد الصيانة</a><a href="index.html#scent">الفواحات</a>
+        </nav>
+        <p>
+          صور العبوات من مواقع الشركات وموزعيها، والعلامات التجارية ملك أصحابها.
+        </p>
+      </div>
+    </footer>
+
+    <!-- السلة -->
+    <div class="veil" id="veil" hidden></div>
+    <aside
+      class="drawer"
+      id="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="السلة"
+      inert
+    >
+      <div class="drawer-head">
+        <h2>السلة</h2>
+        <button class="icon-btn" id="cartClose" aria-label="اقفل السلة">
+          <svg class="i"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <ul id="cartList"></ul>
+      <div class="drawer-foot" id="cartFoot">
+        <div>
+          <span>الإجمالي من غير الشحن</span><strong id="cartTotal"></strong>
+        </div>
+        <a class="btn amber" id="checkout" target="_blank" rel="noopener"
+          >ابعت الطلب على واتساب</a
+        >
+      </div>
+    </aside>
+
+    <script src="shop.js?v=8"></script>
+    <script src="oils.js?v=8"></script>
+  </body>
+</html>

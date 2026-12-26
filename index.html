@@ -13,7 +13,7 @@
       document.documentElement.classList.add("js");
     </script>
     <link rel="icon" type="image/webp" href="images/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=8" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -188,11 +188,11 @@
 
       <!-- الأقسام -->
       <section class="cats wrap" id="cats" aria-label="الأقسام">
-        <button class="tile big reveal" data-cat="زيوت">
+        <a class="tile big reveal" href="oils.html">
           <img src="images/cat-oil.webp" alt="" loading="lazy" /><span
-            >زيوت وسوايل</span
+            >زيوت المحرك</span
           >
-        </button>
+        </a>
         <button class="tile reveal" data-cat="كهرباء">
           <img src="images/cat-electric.webp" alt="" loading="lazy" /><span
             >كهرباء</span
@@ -236,23 +236,23 @@
           <h2 class="reveal">تلات قطع، وتغيير زيت كامل</h2>
           <div class="equation" id="equation">
             <figure style="--x: 1; --r: 9">
-              <img src="images/kit-oil.webp" alt="عبوة زيت محرك" />
-              <figcaption>زيت محرك 4 لتر<small>1,450 ج.م</small></figcaption>
+              <img src="images/kit-castrol-1l.webp" alt="عبوة زيت كاسترول EDGE 5W-30، 1 لتر" />
+              <figcaption>كاسترول <bdi>EDGE 5W-30</bdi><small id="kitOil">4 عبوات 1 لتر، 2,700 ج.م</small></figcaption>
             </figure>
             <svg class="i plus"><use href="#i-plus" /></svg>
             <figure style="--x: 0; --r: -5">
-              <img src="images/kit-oil-filter.webp" alt="فلتر زيت" />
-              <figcaption>فلتر زيت<small>190 ج.م</small></figcaption>
+              <img src="images/kit-arrizo-oil-filter.webp" alt="فلتر زيت أريزو 5" />
+              <figcaption>فلتر زيت<small id="kitFilter">190 ج.م</small></figcaption>
             </figure>
             <svg class="i plus"><use href="#i-plus" /></svg>
             <figure style="--x: -1; --r: -10">
-              <img src="images/kit-air-filter.webp" alt="فلتر هواء" />
-              <figcaption>فلتر هواء<small>260 ج.م</small></figcaption>
+              <img src="images/kit-arrizo-air-filter.webp" alt="فلتر هواء أريزو 5" />
+              <figcaption>فلتر هواء<small id="kitAir">260 ج.م</small></figcaption>
             </figure>
             <div class="total">
               <span>الطقم كله</span>
-              <strong><b id="kitPrice">1,790</b> ج.م</strong>
-              <small>بدل 1,900 ج.م لو اشتريتهم لوحدهم</small>
+              <strong><b id="kitPrice">3,040</b> ج.م</strong>
+              <small id="kitWas">بدل 3,150 ج.م لو اشتريتهم لوحدهم</small>
               <button class="btn amber" data-add="kit">ضيف الطقم للسلة</button>
             </div>
           </div>
@@ -323,18 +323,13 @@
           </p>
         </div>
         <nav aria-label="روابط">
-          <a href="#products">المنتجات</a><a href="#kit">طقم الزيت</a
+          <a href="#products">المنتجات</a><a href="oils.html">زيوت المحرك</a
+          ><a href="#kit">طقم الزيت</a
           ><a href="#km">مواعيد الصيانة</a><a href="#scent">الفواحات</a>
         </nav>
         <details>
           <summary>مصادر الصور</summary>
           <p>فيلم العربية وصورها متولدين بالذكاء الاصطناعي.</p>
-          <p>
-            فلتر الزيت: Cartridge filter، Wizmo،
-            <a href="https://creativecommons.org/licenses/by-sa/3.0/"
-              >CC BY-SA 3.0</a
-            >.
-          </p>
           <p>
             فواحة التكييف: Febreze Car Air Freshener، TaurusEmerald،
             <a href="https://creativecommons.org/licenses/by-sa/4.0/"
@@ -346,6 +341,10 @@
             <a href="https://creativecommons.org/licenses/by-sa/3.0/"
               >CC BY-SA 3.0</a
             >.
+          </p>
+          <p>
+            صور عبوات الزيوت والفلاتر من مواقع الشركات وموزعيها، والعلامات التجارية ملك
+            أصحابها.
           </p>
           <p>الصور اتقصّت واتعدّلت ألوانها. باقي الصور من Unsplash.</p>
         </details>
@@ -379,6 +378,7 @@
       </div>
     </aside>
 
-    <script src="script.js?v=4"></script>
+    <script src="shop.js?v=8"></script>
+    <script src="script.js?v=8"></script>
   </body>
 </html>

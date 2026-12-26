@@ -231,6 +231,39 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .scents button:hover{transform:translateX(6px)}
 .scents [aria-pressed=true]{border-color:var(--amber);transform:translateX(14px)}
 
+/* صفحة الزيوت */
+.oils-head{background:var(--ink);color:#fff;padding-block:126px 48px}
+.oils-head p{color:var(--steel);font-size:19px;max-width:52ch;margin-top:10px}
+.oils-head h1{font-size:clamp(36px,5.4vw,68px)}
+.oil-shop{display:grid;grid-template-columns:264px minmax(0,1fr);gap:32px;align-items:start;padding-top:36px;scroll-margin-top:66px}
+.oil-filter{position:sticky;top:90px}.filter-btn,.filter-done{display:none}
+.oil-filter fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}.oil-filter legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.oil-filter .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0;width:auto}.oil-filter .chips button{padding-inline:14px}
+.oil-filter button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.oil-bar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:12px}.oil-bar strong{font:700 24px/1.3 var(--display)}
+.oil-bar button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.oil-none{padding:40px 0;font-size:19px}
+.oil-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.oil[hidden]{display:none}
+.sizes{display:flex;gap:6px}.sizes button{min-height:44px;min-width:58px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-weight:700;font-size:15px}.sizes [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.shot{color:var(--ink2);font-size:14px}.shot:empty{display:none}
+.oil{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;animation:rise .6s var(--out) backwards;animation-delay:calc(var(--n)*55ms)}
+.oil .ph{background:var(--surface);display:grid;place-items:center;padding:28px 20px 24px}
+.oil .ph img{height:220px;width:100%;object-fit:contain;transition:transform .7s var(--out)}
+.oil:hover .ph img{transform:translateY(-6px) scale(1.03)}
+.oil .bd{flex:1;display:flex;flex-direction:column;padding:16px 18px 18px}
+.oil h3{font-size:36px;line-height:1.15;text-align:right}
+.oil h3 small{display:block;font:700 16px/1.6 var(--body);color:var(--ink2)}
+.oil p{margin-block:4px 10px}
+.oil .spec{color:var(--ink2);font-size:15px;text-align:right}
+.oil .bd>b span{display:block}
+.equation bdi{white-space:nowrap}
+.oil-buy{margin-top:auto;padding-top:16px;display:grid;gap:10px}
+.oil-buy strong{font:700 22px/1.3 var(--display)}.oil-buy .ask{font:700 16px/1.4 var(--body);color:var(--ink2)}
+.oil-buy .btn{padding-inline:18px}
+.oil-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-block:44px 84px;font-size:19px;font-weight:600}
+.drawer li img:is([src*=castrol],[src*="/oil-"]),.parts li img[src*=castrol]{object-fit:contain;background:var(--surface);padding:4px}
+.fly:is([src*=castrol],[src*="/oil-"]){object-fit:contain}
+
 /* الفوتر */
 footer{background:var(--ink);color:#fff;padding-block:52px 44px;border-top:1px solid #ffffff1f}
 footer .wrap{display:grid;grid-template-columns:1.5fr 1fr 1.5fr;gap:40px}
@@ -263,7 +296,8 @@ summary{cursor:pointer;font-weight:700}
 @media (max-width:1000px){
   .parts .wrap{grid-template-columns:320px minmax(0,1fr)}
   .nav{gap:18px;font-size:15px}.top{gap:22px}
-  .grid{grid-template-columns:repeat(2,1fr)}
+  .grid,.oil-grid{grid-template-columns:repeat(2,1fr)}
+  .oil-shop{grid-template-columns:220px minmax(0,1fr);gap:22px}
   .equation{grid-template-columns:1fr auto 1fr auto 1fr}
   .total{grid-column:1/-1;margin:10px 0 0;padding:0}
   .plus{margin-bottom:60px}
@@ -296,7 +330,17 @@ summary{cursor:pointer;font-weight:700}
   .card .bd{padding:10px 12px}.buy{padding:0 12px 12px}.card h3{font-size:16px}.buy strong{font-size:17px}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;width:100vw}
   .chips button{flex:none}
-  .equation{gap:6px}
+  .oils-head{padding-block:104px 32px}.oils-head p{font-size:17px}
+  .oil-shop{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:0}
+  .oil-filter{top:62px;z-index:5;background:#fff;margin-inline:-20px;padding:12px 20px;border-bottom:1px solid var(--line)}
+  .filter-btn,.filter-done{display:flex;width:100%;justify-content:center}
+  #filterBox{display:none;max-height:calc(100dvh - 160px);overflow:auto;padding-top:16px}.oil-filter.open #filterBox{display:block}
+  .filter-done{position:sticky;bottom:0}
+  .oil-grid{grid-template-columns:1fr;gap:14px}
+  .oil{flex-direction:row}.oil .ph{flex:0 0 36%;padding:14px 10px}.oil .ph img{height:auto;max-height:200px;max-width:130px}
+  .oil .bd{padding:14px 16px 16px;min-width:0}.oil h3{font-size:32px}.oil h3 small{font-size:14px}.oil p{font-size:16px;line-height:1.6}
+  .oil-buy{justify-items:start;padding-top:12px}
+  .equation{gap:6px;align-items:start}.equation bdi{display:block;font-size:.88em}.equation .plus{margin-top:14vw}
   .plus{width:20px;height:20px;margin-bottom:76px}
   figcaption{font-size:14px;min-height:72px}figcaption small{font-size:14px}
   .due{gap:10px}.due li{padding:12px}
