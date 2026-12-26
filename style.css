@@ -40,7 +40,8 @@ h2{font-size:clamp(28px,4.2vw,56px)}
 .top{position:fixed;inset:0 0 auto;z-index:20;height:76px;display:flex;align-items:center;gap:36px;padding-inline:max(20px,calc((100vw - 1200px)/2));color:#fff;transition:background .3s,height .3s}
 .top.solid{background:#0b0f14f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:66px;box-shadow:0 1px #ffffff14}
 .logo{display:inline-flex;align-items:center;gap:10px;font:700 21px/1 var(--display);white-space:nowrap}
-.logo svg{width:36px;height:36px}
+.logo img{width:62px;height:62px}
+footer .logo img{width:84px;height:84px}
 .nav{display:flex;gap:26px;font-weight:600}
 .nav a{position:relative;padding:8px 0}
 .nav a::after{content:"";position:absolute;inset:auto 0 2px;height:2px;background:var(--amber);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--out)}
@@ -60,7 +61,13 @@ h2{font-size:clamp(28px,4.2vw,56px)}
 .film.live .film-pin{position:sticky;top:0}
 .film.live picture{display:none}
 .film-pin::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#0b0f14d9);pointer-events:none}
-.film-pin::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:150px;background:linear-gradient(#0b0f14f0,#0b0f14b3 45%,transparent);pointer-events:none}
+.film-pin::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:104px;background:linear-gradient(#0b0f14f0,#0b0f14b3 45%,transparent);pointer-events:none}
+/* الاسم ورا العربية: فريمات الفيلم خلفيتها شفافة، فالعربية بتغطي الحروف */
+.film-word{position:absolute;inset:clamp(84px,12.5svh,130px) 0 auto;text-align:center;white-space:nowrap;font:800 min(9.7vw,22svh)/1 var(--display);letter-spacing:-.02em;color:#d3202f}
+@media (orientation:portrait){.film-word{top:max(80px,calc(50svh - 38vw - 1.9em));font-size:min(19.5vw,11svh);line-height:.95}.film-word span{display:block}}
+.film:not(.live) .film-word{z-index:1}
+.film.live .film-word{opacity:0;transition:opacity 1s,transform .8s var(--out)}
+.film.live .film-word.on{opacity:1}
 .film-copy{position:absolute;z-index:1;inset:auto max(20px,calc((100% - 1200px)/2)) clamp(28px,7svh,72px);display:grid}
 .film-copy h1,.film-copy p{font:700 clamp(30px,4.6vw,62px)/1.4 var(--display)}
 .film-copy>div{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}

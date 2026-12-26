@@ -312,14 +312,14 @@ if (!calm) new IntersectionObserver(es => { const e = es.at(-1); mistOn = e.isIn
    التجميع هو نفس فريمات التفكيك بالعكس. المقدمة بتشتغل لوحدها أول ما الصفحة تفتح، والباقي مع السكرول.
    لو الزبون مقلل الحركة في جهازه، بتظهر صورة ثابتة للعربية وهي مفكوكة. */
 if (!calm) {
-  const A = 48, B = 48, C = 48, HOLD = 14, INTRO = 40;   // INTRO: آخر فريم بيشتغل لوحده
+  const A = 42, B = 48, C = 48, HOLD = 14, INTRO = 40;   // INTRO: آخر فريم بيشتغل لوحده
   const run = (k, n) => Array.from({ length: n }, (_, i) => k + String(i).padStart(2, '0'));
   const a = run('a', A), b = run('b', B), c = run('c', C);
   const SEQ = [...a, ...b, ...Array(HOLD).fill(b[B - 1]), ...[...b].reverse(), ...c], LAST = SEQ.length - 1;
   const OPEN = [A + B * .55, A + B + HOLD + B * .45], DONE = A + B * 2 + HOLD - 4;
-  const film = $('#film'), fc = $('#filmCanvas'), fx = fc.getContext('2d'), lines = [...$('.film-copy').children], hint = $('.film-hint');
+  const film = $('#film'), fc = $('#filmCanvas'), fx = fc.getContext('2d'), lines = [...$('.film-copy').children], hint = $('.film-hint'), word = $('.film-word');
   const dir = `images/film/${innerWidth * Math.min(devicePixelRatio || 1, 2) > 1000 ? 'lg' : 'sm'}/`;
-  const got = {}; let at = 0, goal = 0, floor = 0, filmRaf = 0, filmT = 0, drawn = null, began = 0;
+  const got = {}; let at = 0, goal = 0, floor = 0, filmRaf = 0, filmT = 0, drawn = null, began = 0, wordEnd = 0;
   film.classList.add('live');
   function draw() {
     const n = Math.round(at), w = fc.width, h = fc.height, front = n < A;
@@ -331,12 +331,20 @@ if (!calm) {
     if (!img || !w || img === drawn) return;
     drawn = img;
     const iw = img.naturalWidth, ih = img.naturalHeight, fit = w / iw, cover = Math.max(fit, h / ih);
-    const s = front ? Math.min(cover, fit * 1.5) : Math.min(cover, fit * 1.08); // على الموبايل: المقدمة أقرب، والتفكيك بعرض الشاشة
-    const dw = iw * s, dh = ih * s, x = (w - dw) * (front ? .6 : .5), y = (h - dh) / 2;
+    const side = front && w > h;                         // على الشاشة العريضة: العربية أصغر ومسنودة يمين، عشان الاسم يبان وراها
+    const s = side ? cover * .76 : Math.min(cover, fit * (front ? 1.5 : 1.08)); // على الموبايل: المقدمة أقرب، والتفكيك بعرض الشاشة
+    const dw = iw * s, dh = ih * s, x = side ? w - dw : (w - dw) * (front ? .6 : .5), y = side ? h - dh : (h - dh) / 2;
+    // الاسم بينزل لحد ما سقف العربية يغطي طرف الحروف
+    const roof = front ? 0 : (y + dh * (n > DONE + 16 ? .37 : .335)) / h * fc.clientHeight;
+    word.style.transform = `translateY(${Math.max(0, roof - wordEnd).toFixed()}px)`; word.classList.add('on');
     fx.clearRect(0, 0, w, h); fx.drawImage(img, x, y, dw, dh);
-    if (dh < h - 1) {                                    // ندوّب حرف الصورة في الخلفية
+    if (side) {                                          // ندوّب حرف الأرضية الشمال
+      const g = fx.createLinearGradient(x, 0, x + dw * .2, 0);
+      g.addColorStop(0, '#0000'); g.addColorStop(1, '#000');
+      fx.globalCompositeOperation = 'destination-in'; fx.fillStyle = g; fx.fillRect(0, 0, w, h); fx.globalCompositeOperation = 'source-over';
+    } else if (dh < h - 1) {                                    // ندوّب حرف الصورة في الخلفية
       const g = fx.createLinearGradient(0, y, 0, y + dh);
-      g.addColorStop(0, '#0000'); g.addColorStop(.14, '#000'); g.addColorStop(.86, '#000'); g.addColorStop(1, '#0000');
+      g.addColorStop(.86, '#000'); g.addColorStop(1, '#0000');
       fx.globalCompositeOperation = 'destination-in'; fx.fillStyle = g; fx.fillRect(0, 0, w, h); fx.globalCompositeOperation = 'source-over';
     }
   }
@@ -358,6 +366,7 @@ if (!calm) {
   });
   new ResizeObserver(() => {
     const k = Math.min(devicePixelRatio || 1, 2);
+    wordEnd = word.offsetTop + word.offsetHeight - parseFloat(getComputedStyle(word).fontSize) * .27;
     fc.width = fc.clientWidth * k; fc.height = fc.clientHeight * k; drawn = null; seek();
   }).observe(fc);
   addEventListener('scroll', seek, { passive: true });
