@@ -154,7 +154,28 @@ function startCar() {
   });
   $$('[data-turn]').forEach(b => b.onclick = () => turn(-b.dataset.turn));
   const setLights = on => beams.classList.toggle('on', on);
-  $('#lights').onclick = e => { const on = !beams.classList.contains('on'); setLights(on); e.currentTarget.setAttribute('aria-pressed', on); };
+  // بيب بيب: كلاكس العربية، نغمتين مع بعض زي الكلاكس الحقيقي، متولّد من غير ملف صوت
+  let audio = null;
+  function beep() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio ||= new AC(); audio.resume();
+    const start = audio.currentTime + .03;
+    for (const t of [start, start + .25]) {
+      const vol = audio.createGain(), body = audio.createBiquadFilter(), top = audio.createBiquadFilter();
+      body.type = 'peaking'; body.frequency.value = 1900; body.Q.value = .9; body.gain.value = 9; // رنّة بوق الكلاكس
+      top.type = 'lowpass'; top.frequency.value = 4200;
+      vol.gain.setValueAtTime(0, t); vol.gain.linearRampToValueAtTime(.13, t + .012);
+      vol.gain.setValueAtTime(.13, t + .13); vol.gain.linearRampToValueAtTime(0, t + .17);
+      body.connect(top).connect(vol).connect(audio.destination);
+      for (const hz of [415, 418, 520, 523]) {           // نغمة واطية وعالية، وكل واحدة معاها رعشة خفيفة
+        const osc = audio.createOscillator();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(hz * .96, t); osc.frequency.linearRampToValueAtTime(hz, t + .025);
+        osc.connect(body); osc.start(t); osc.stop(t + .19);
+      }
+    }
+  }
+  $('#lights').onclick = e => { beep(); const on = !beams.classList.contains('on'); setLights(on); e.currentTarget.setAttribute('aria-pressed', on); };
   dots.onclick = e => { const b = e.target.closest('.dot'); if (b) { const id = b.dataset.spot === openId ? null : b.dataset.spot; openPart(id); showPart(id); } };
 
   const dir = `images/orbit/${stage.clientWidth * Math.min(devicePixelRatio || 1, 2) > 1000 ? 'lg' : 'sm'}/`;
